@@ -342,7 +342,7 @@
                                 <th class="px-4 py-3 font-bold text-right text-rose-600">ช่วยออก (-)</th>
                                 <th class="px-4 py-3 font-bold text-right">รวมสุทธิ</th>
                                 <th class="px-4 py-3 font-bold text-right">คน</th>
-                                <th class="px-4 py-3 font-bold text-right text-indigo-700">แจก/คน</th>
+                                <th class="px-4 py-3 font-bold text-right text-indigo-700">เคสใหม่/คน</th>
                             </tr>
                         </thead>
                         <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
@@ -360,6 +360,11 @@
                         </h3>
                         <p class="text-xs text-slate-500">แถวแนวนอน = ทีมที่ช่วย (ส่งออก) • คอลัมน์แนวตั้ง = ทีมที่ได้รับความช่วยเหลือ (รับเข้า) — แก้ไขตัวเลขได้โดยตรง</p>
                     </div>
+                    <button onclick="copyMatrixSummary()"
+                        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>คัดลอกสรุปเคส</span>
+                    </button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-xs sm:text-sm text-center border-collapse">
@@ -501,6 +506,11 @@
         function toNum(v) {
             const n = parseInt(v, 10);
             return isNaN(n) || n < 0 ? 0 : n;
+        }
+
+        function calcRoundUp(numerator, denominator) {
+            if (!denominator || denominator <= 0) return 0;
+            return Math.ceil(numerator / denominator);
         }
 
         function getTeamHelpTotals(idx) {
@@ -985,7 +995,7 @@
                 const newVal = summaryRound === "before" ? toNum(t.newBefore) : toNum(t.new17);
                 const { helpIn, helpOut } = getTeamHelpTotals(idx);
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
-                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(netTotal, toNum(t.people));
+                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(newVal, toNum(t.people));
                 return `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="px-4 py-3 font-bold text-slate-900">${team.name}</td>
@@ -1187,8 +1197,8 @@
                 const { helpIn, helpOut } = getTeamHelpTotals(idx);
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
                 const people = toNum(t.people);
-                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(netTotal, people);
-                lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รับเข้า +${helpIn} | ช่วยออก -${helpOut} | รวม ${netTotal} | ${people} คน | แจก ${perPerson}/คน`);
+                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(newVal, people);
+                lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รับเข้า +${helpIn} | ช่วยออก -${helpOut} | รวม ${netTotal} | ${people} คน | เคสใหม่ ${perPerson}/คน`);
             });
             const text = lines.join("\n");
             const textarea = document.createElement("textarea");
@@ -1200,6 +1210,44 @@
             try {
                 document.execCommand("copy");
                 showToast("คัดลอกสรุปส่งงานเรียบร้อยแล้ว");
+            } catch (e) {
+                showToast("คัดลอกไม่สำเร็จ กรุณาลองใหม่");
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function copyMatrixSummary() {
+            const dateText = formatDisplayDate();
+            const lines = [`สรุปเคสช่วยงานข้ามทีม (${dateText})`, "--------------------------------"];
+            let hasAny = false;
+            [0, 1, 2, 3, 4].forEach((fromIdx) => {
+                const helped = [];
+                [0, 1, 2, 3, 4].forEach((toIdx) => {
+                    if (fromIdx === toIdx) return;
+                    const val = toNum(state.matrix[fromIdx][toIdx]);
+                    if (val > 0) {
+                        helped.push(`${TEAMS[toIdx].name} ${val} เคส`);
+                        hasAny = true;
+                    }
+                });
+                if (helped.length > 0) {
+                    lines.push(`${TEAMS[fromIdx].name} ช่วย -> ${helped.join(", ")}`);
+                }
+            });
+            if (!hasAny) {
+                lines.push("ยังไม่มีรายการช่วยงานข้ามทีมในวันนี้");
+            }
+            const text = lines.join("\n");
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("คัดลอกสรุปเคส Matrix เรียบร้อยแล้ว");
             } catch (e) {
                 showToast("คัดลอกไม่สำเร็จ กรุณาลองใหม่");
             } finally {
@@ -1219,6 +1267,7 @@
         window.onOtherHelpChange = onOtherHelpChange;
         window.onMatrixCellChange = onMatrixCellChange;
         window.copySummaryTable = copySummaryTable;
+        window.copyMatrixSummary = copyMatrixSummary;
         window.openResetModal = openResetModal;
         window.closeResetModal = closeResetModal;
         window.confirmReset = confirmReset;
