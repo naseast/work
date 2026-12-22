@@ -220,13 +220,13 @@
                                 class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none focus:border-orange-500">
                         </div>
                         <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-                            <label for="carPending17" class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (หลัง 17:00)</label>
-                            <input id="carPending17" type="number" min="0" inputmode="numeric" oninput="onTeamFieldChange(0, 'pending17', this.value)"
+                            <label for="carNewBefore" class="block text-[11px] font-semibold text-slate-500 mb-1">New (ก่อน 17:00)</label>
+                            <input id="carNewBefore" type="number" min="0" inputmode="numeric" oninput="onTeamFieldChange(0, 'newBefore', this.value)"
                                 class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none focus:border-orange-500">
                         </div>
                         <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-                            <label for="carNewBefore" class="block text-[11px] font-semibold text-slate-500 mb-1">New (ก่อน 17:00)</label>
-                            <input id="carNewBefore" type="number" min="0" inputmode="numeric" oninput="onTeamFieldChange(0, 'newBefore', this.value)"
+                            <label for="carPending17" class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (หลัง 17:00)</label>
+                            <input id="carPending17" type="number" min="0" inputmode="numeric" oninput="onTeamFieldChange(0, 'pending17', this.value)"
                                 class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none focus:border-orange-500">
                         </div>
                         <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
@@ -835,15 +835,15 @@
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (หลัง 17:00)</label>
-                                    <input type="number" min="0" inputmode="numeric" value="${t.pending17 || 0}"
-                                        oninput="onTeamFieldChange(${idx}, 'pending17', this.value)"
-                                        class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
-                                </div>
-                                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">New (ก่อน 17:00)</label>
                                     <input type="number" min="0" inputmode="numeric" value="${t.newBefore}"
                                         oninput="onTeamFieldChange(${idx}, 'newBefore', this.value)"
+                                        class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
+                                </div>
+                                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (หลัง 17:00)</label>
+                                    <input type="number" min="0" inputmode="numeric" value="${t.pending17 || 0}"
+                                        oninput="onTeamFieldChange(${idx}, 'pending17', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
