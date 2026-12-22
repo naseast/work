@@ -527,9 +527,7 @@
             const t = state.teams[idx];
             const pendingVal = round === "before" ? toNum(t.pending) : toNum(t.pending17);
             const newVal = round === "before" ? toNum(t.newBefore) : toNum(t.new17);
-            const base = pendingVal + newVal;
-            const { helpIn, helpOut } = getTeamHelpTotals(idx);
-            return Math.max(0, base + helpIn - helpOut);
+            return pendingVal + newVal;
         }
 
         function usernameToEmail(username) {
