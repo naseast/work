@@ -1203,6 +1203,17 @@
             closeResetModal();
         }
 
+        // Expose functions to global scope so inline onclick/oninput handlers work inside type="module"
+        window.switchTab = switchTab;
+        window.setSummaryRound = setSummaryRound;
+        window.onTeamFieldChange = onTeamFieldChange;
+        window.onCarHelpChange = onCarHelpChange;
+        window.onOtherHelpChange = onOtherHelpChange;
+        window.copySummaryTable = copySummaryTable;
+        window.openResetModal = openResetModal;
+        window.closeResetModal = closeResetModal;
+        window.confirmReset = confirmReset;
+
         let toastTimeout = null;
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
