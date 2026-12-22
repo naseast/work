@@ -1212,24 +1212,24 @@
         function copyMatrixSummary() {
             const dateText = formatDisplayDate();
             const lines = [`สรุปเคสช่วยงานข้ามทีม (${dateText})`, "--------------------------------"];
-            let hasAny = false;
             [0, 1, 2, 3, 4].forEach((fromIdx) => {
+                const people = toNum(state.teams[fromIdx].people);
                 const helped = [];
                 [0, 1, 2, 3, 4].forEach((toIdx) => {
                     if (fromIdx === toIdx) return;
-                    const val = toNum(state.matrix[fromIdx][toIdx]);
-                    if (val > 0) {
-                        helped.push(`${TEAMS[toIdx].name} ${val} เคส`);
-                        hasAny = true;
+                    const perPerson = toNum(state.matrix[fromIdx][toIdx]);
+                    const totalCases = perPerson * people;
+                    if (perPerson > 0) {
+                        const padded = String(totalCases).padStart(2, "0");
+                        helped.push(`${TEAMS[toIdx].name}: รวม ${padded} เคส (${perPerson}/คน × ${people} คน)`);
                     }
                 });
                 if (helped.length > 0) {
                     lines.push(`${TEAMS[fromIdx].name} ช่วย -> ${helped.join(", ")}`);
+                } else {
+                    lines.push(`${TEAMS[fromIdx].name} ช่วย -> รวม 00 เคส`);
                 }
             });
-            if (!hasAny) {
-                lines.push("ยังไม่มีรายการช่วยงานข้ามทีมในวันนี้");
-            }
             const text = lines.join("\n");
             const textarea = document.createElement("textarea");
             textarea.value = text;
@@ -1239,7 +1239,7 @@
             textarea.select();
             try {
                 document.execCommand("copy");
-                showToast("คัดลอกสรุปเคส Matrix เรียบร้อยแล้ว");
+                showToast("คัดลอกสรุปเคส (รวม XX เคส) เรียบร้อยแล้ว");
             } catch (e) {
                 showToast("คัดลอกไม่สำเร็จ กรุณาลองใหม่");
             } finally {
