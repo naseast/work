@@ -796,6 +796,9 @@
                         btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5";
                     } else {
                         btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5";
+                    }
+                }
+            }
             if (tabNum === 4) {
                 renderSummaryTable();
                 renderMatrixTable();
@@ -1080,6 +1083,37 @@
         function confirmReset() {
             closeResetModal();
             performReset(false, false);
+        }
+
+        function copySummaryTable() {
+            const roundLabel = summaryRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
+            const dateText = formatDisplayDate();
+            const lines = [`สรุปแจกงานประจำวัน (${dateText})`, `รอบ: ${roundLabel}`, "--------------------------------"];
+            [0, 1, 3, 4].forEach((idx) => {
+                const team = TEAMS[idx];
+                const t = state.teams[idx];
+                const pendingVal = summaryRound === "before" ? toNum(t.pending) : toNum(t.pending17);
+                const newVal = summaryRound === "before" ? toNum(t.newBefore) : toNum(t.new17);
+                const netTotal = getTeamAllocatedTotal(idx, summaryRound);
+                const people = toNum(t.people);
+                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(netTotal, people);
+                lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รวม ${netTotal} | ${people} คน | แจก ${perPerson}/คน`);
+            });
+            const text = lines.join("\n");
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("คัดลอกสรุปส่งงานเรียบร้อยแล้ว");
+            } catch (e) {
+                showToast("คัดลอกไม่สำเร็จ กรุณาลองใหม่");
+            } finally {
+                document.body.removeChild(textarea);
+            }
         }
 
         // Expose functions to global window for inline HTML handlers
