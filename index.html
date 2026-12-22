@@ -332,6 +332,35 @@
                     </table>
                 </div>
             </div>
+
+            <!-- Cross-Team Matrix Table -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2 bg-slate-50">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-600"></i>
+                            <span>ตาราง Matrix การช่วยงานข้ามทีม</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">แถวแนวนอน = ทีมที่ช่วย (ส่งออก) • คอลัมน์แนวตั้ง = ทีมที่ได้รับความช่วยเหลือ (รับเข้า) — แก้ไขตัวเลขได้โดยตรง</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                        <thead class="bg-slate-100/80 text-slate-600 text-xs border-b border-slate-200">
+                            <tr>
+                                <th class="px-3 py-3 font-bold text-left whitespace-nowrap">ทีมที่ช่วย \ ช่วยทีม</th>
+                                <th class="px-3 py-3 font-bold">Car</th>
+                                <th class="px-3 py-3 font-bold">M</th>
+                                <th class="px-3 py-3 font-bold">T4</th>
+                                <th class="px-3 py-3 font-bold">T3</th>
+                                <th class="px-3 py-3 font-bold text-rose-600 whitespace-nowrap">รวมช่วยออก</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrixTableBody" class="divide-y divide-slate-100"></tbody>
+                        <tfoot id="matrixTableFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
+                    </table>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -767,10 +796,10 @@
                         btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5";
                     } else {
                         btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5";
-                    }
-                }
+            if (tabNum === 4) {
+                renderSummaryTable();
+                renderMatrixTable();
             }
-            if (tabNum === 4) renderSummaryTable();
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
 
@@ -927,24 +956,48 @@
             tbody.innerHTML = rows;
         }
 
-        function copySummaryTable() {
-            const roundLabel = summaryRound === "before" ? "รอบก่อน 17:00" : "รอบหลัง 17:00";
-            const lines = [`สรุปแจกงานประจำวัน (${formatDisplayDate()}) - ${roundLabel}`];
-            [0, 1, 3, 4].forEach((idx) => {
-                const team = TEAMS[idx];
-                const t = state.teams[idx];
-                const netTotal = getTeamAllocatedTotal(idx, summaryRound);
-                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(netTotal, toNum(t.people));
-                lines.push(`- ${team.name}: รวม ${netTotal} งาน / ${toNum(t.people)} คน = คนละ ${perPerson} งาน`);
-            });
-            const text = lines.join("\n");
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-            showToast("คัดลอกสรุปส่งงานเรียบร้อยแล้ว");
+        function renderMatrixTable() {
+            const tbody = document.getElementById("matrixTableBody");
+            const tfoot = document.getElementById("matrixTableFoot");
+            if (!tbody || !tfoot) return;
+            const visibleIds = [0, 1, 3, 4]; // Car, M, T4, T3
+            const colTotals = { 0: 0, 1: 0, 3: 0, 4: 0 };
+            let grandTotal = 0;
+
+            tbody.innerHTML = visibleIds.map((fromIdx) => {
+                let rowTotal = 0;
+                const cells = visibleIds.map((toIdx) => {
+                    if (fromIdx === toIdx) {
+                        return `<td class="px-2 py-2.5 bg-slate-100/70 text-slate-300 font-semibold">—</td>`;
+                    }
+                    const val = toNum(state.matrix[fromIdx][toIdx]);
+                    rowTotal += val;
+                    colTotals[toIdx] += val;
+                    grandTotal += val;
+                    return `
+                        <td class="px-2 py-2">
+                            <input type="number" min="0" inputmode="numeric" value="${val}"
+                                oninput="onMatrixCellChange(${fromIdx}, ${toIdx}, this.value)"
+                                class="w-16 text-center bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-sm font-bold ${val > 0 ? 'text-indigo-700 bg-indigo-50/50 border-indigo-200' : 'text-slate-600'} outline-none focus:border-indigo-500">
+                        </td>
+                    `;
+                }).join("");
+                return `
+                    <tr class="hover:bg-slate-50/60 transition">
+                        <td class="px-3 py-2.5 text-left font-bold text-slate-900 whitespace-nowrap">${TEAMS[fromIdx].name}</td>
+                        ${cells}
+                        <td class="px-3 py-2.5 font-bold text-rose-600">${rowTotal}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="px-3 py-3 text-left text-emerald-700 whitespace-nowrap">รวมรับเข้า</td>
+                    ${visibleIds.map((id) => `<td class="px-3 py-3 text-emerald-700">${colTotals[id]}</td>`).join("")}
+                    <td class="px-3 py-3 text-slate-900">${grandTotal}</td>
+                </tr>
+            `;
         }
 
         // Input Handlers
@@ -981,7 +1034,26 @@
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
-            if (currentTab === 4) renderSummaryTable();
+            if (currentTab === 4) {
+                renderSummaryTable();
+                renderMatrixTable();
+            }
+        }
+
+        function onMatrixCellChange(fromIdx, toIdx, value) {
+            const num = toNum(value);
+            state.matrix[fromIdx][toIdx] = num;
+            if (toIdx === 0) {
+                const carEl = document.getElementById(`carHelpFrom${fromIdx}`);
+                if (carEl) carEl.value = num;
+            }
+            const otherEl = document.getElementById(`otherHelp_${fromIdx}_${toIdx}`);
+            if (otherEl) otherEl.value = num;
+            saveState();
+            updateCarSummaryBar();
+            updateOtherRowTotals();
+            renderSummaryTable();
+            renderMatrixTable();
         }
 
         // Reset Handlers
@@ -1020,6 +1092,7 @@
         window.onTeamFieldChange = onTeamFieldChange;
         window.onCarHelpChange = onCarHelpChange;
         window.onOtherHelpChange = onOtherHelpChange;
+        window.onMatrixCellChange = onMatrixCellChange;
         window.copySummaryTable = copySummaryTable;
         window.openResetModal = openResetModal;
         window.closeResetModal = closeResetModal;
