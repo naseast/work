@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดสรรแจกงานประจำวัน (Daily Work Allocation)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+        }
+        .clean-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+            border-color: #3b82f6;
+        }
+        .clean-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .clean-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-show {
+            animation: fadeUp 0.2s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ระบบจัดสรรแจกงานประจำวัน</h1>
+                    <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        <span id="todayDateLabel">กำลังโหลดวันที่...</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openResetModal()"
+                    class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>รีเซ็ตยอด</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation (3 Separate Tabs) -->
+        <div class="max-w-5xl mx-auto px-4 pb-2.5 overflow-x-auto clean-scroll">
+            <div class="inline-flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/80">
+                <button id="tabBtn1" onclick="switchTab(1)"
+                    class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="car" class="w-4 h-4"></i>
+                    <span>1. ทีมหลัก (Car)</span>
+                </button>
+                <button id="tabBtn2" onclick="switchTab(2)"
+                    class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>2. ทีมอื่นๆ (M / Land / Truck)</span>
+                </button>
+                <button id="tabBtn3" onclick="switchTab(3)"
+                    class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="table" class="w-4 h-4"></i>
+                    <span>3. ตารางสรุป (ส่งงาน)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1">
+
+        <!-- =========================================================
+             TAB 1: ทีมหลัก (Car)
+             ========================================================= -->
+        <section id="tabPanel1" class="tab-panel space-y-4">
+            <div class="bg-[#FFF7ED] rounded-2xl border border-[#FED7AA] shadow-sm overflow-hidden">
+                <!-- Card Header -->
+                <div class="px-5 py-4 border-b border-[#FED7AA] flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-orange-400"></span>
+                        <div>
+                            <h2 class="font-bold text-slate-900 text-base">ทีมหลัก: Car</h2>
+                            <p class="text-xs text-slate-600">กรอกยอดรอบก่อน 17:00 และรอบแก้ยอด 17:00 / แจกจริง</p>
+                        </div>
+                    </div>
+                    <span id="carStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        <span>ครบแล้ว</span>
+                    </span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-5 space-y-5">
+                    <!-- Zone A: รอบก่อน 17:00 (วางแผนเบื้องต้น) -->
+                    <div class="bg-white/95 rounded-xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-700">รอบก่อน 17:00</span>
+                                <h3 class="text-sm font-semibold text-slate-800">วางแผนเบื้องต้น</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">เฉลี่ย New/คน (ROUNDUP): <strong id="carPreAvg" class="text-sky-700 text-sm font-bold">3</strong></span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-slate-50/80 rounded-xl border border-slate-200 p-3 text-center">
+                                <label for="carStaff" class="block text-xs font-medium text-slate-500 mb-1.5">คนทำงาน</label>
+                                <input type="number" min="0" id="carStaff" oninput="onTeamFieldChange(0, 'staff', this.value)"
+                                    class="clean-input w-full text-center text-xl font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1.5">
+                            </div>
+                            <div class="bg-slate-50/80 rounded-xl border border-slate-200 p-3 text-center">
+                                <label for="carPrePending" class="block text-xs font-medium text-slate-500 mb-1.5">Pending (ก่อน 17:00)</label>
+                                <input type="number" min="0" id="carPrePending" oninput="onTeamFieldChange(0, 'prePending', this.value)"
+                                    class="clean-input w-full text-center text-xl font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1.5">
+                            </div>
+                            <div class="bg-slate-50/80 rounded-xl border border-slate-200 p-3 text-center">
+                                <label for="carPreNew" class="block text-xs font-medium text-slate-500 mb-1.5">New (ก่อน 17:00)</label>
+                                <input type="number" min="0" id="carPreNew" oninput="onTeamFieldChange(0, 'preNew', this.value)"
+                                    class="clean-input w-full text-center text-xl font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1.5">
+                            </div>
+                            <div class="bg-sky-50/70 rounded-xl border border-sky-200/80 p-3 text-center flex flex-col justify-center">
+                                <span class="block text-xs font-medium text-sky-700 mb-1">เฉลี่ย New/คน</span>
+                                <span id="carPreAvgBox" class="text-xl font-bold text-sky-800">3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zone B: รอบแก้ยอด 17:00 / แจกจริง -->
+                    <div class="bg-white rounded-xl border border-orange-200 p-4 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-700">รอบแก้ยอด 17:00 / แจกจริง</span>
+                                <h3 class="text-sm font-semibold text-slate-800">ยอดแจกงานสุทธิ</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">ถ้าเว้นช่องปรับแจกเองจะใช้ ROUNDUP(New/คนทำงาน)</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div class="bg-orange-50/40 rounded-xl border border-orange-200/70 p-3 text-center">
+                                <label for="carPending" class="block text-xs font-medium text-slate-600 mb-1.5">Pending (17:00)</label>
+                                <input type="number" min="0" id="carPending" oninput="onTeamFieldChange(0, 'postPending', this.value)"
+                                    class="clean-input w-full text-center text-xl font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1.5">
+                            </div>
+                            <div class="bg-orange-50/40 rounded-xl border border-orange-200/70 p-3 text-center">
+                                <label for="carNewTotal" class="block text-xs font-medium text-slate-600 mb-1.5">New (17:00)</label>
+                                <input type="number" min="0" id="carNewTotal" oninput="onTeamFieldChange(0, 'postNew', this.value)"
+                                    class="clean-input w-full text-center text-xl font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1.5">
+                            </div>
+                            <div class="col-span-2 sm:col-span-1 bg-amber-50/70 rounded-xl border border-amber-300/80 p-3 text-center ring-1 ring-amber-200/60">
+                                <label for="carNewPerPerson" class="block text-xs font-semibold text-amber-800 mb-1.5">ปรับแจกเอง / แจกจริง (ต่อคน)</label>
+                                <input type="number" min="0" id="carNewPerPerson" oninput="onTeamFieldChange(0, 'overridePerPerson', this.value)"
+                                    placeholder="อัตโนมัติ"
+                                    class="clean-input w-full text-center text-xl font-bold text-amber-900 bg-white rounded-lg border border-amber-300 py-1.5">
+                            </div>
+                        </div>
+
+                        <!-- Other teams help Car -->
+                        <div class="pt-2 border-t border-orange-100">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <h4 class="text-xs sm:text-sm font-semibold text-slate-700">ทีมอื่นช่วย Car (เคส/คน)</h4>
+                                <span class="text-[11px] text-slate-400">Sync อัตโนมัติกับแท็บ 2 และแท็บ 3</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="flex items-center justify-between gap-2 bg-slate-50/80 rounded-xl border border-slate-200 px-3 py-2">
+                                    <span class="text-sm font-semibold text-slate-700">M</span>
+                                    <input type="number" min="0" id="carHelpFrom1" oninput="onCarHelpChange(1, this.value)"
+                                        class="clean-input w-16 text-center text-base font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1">
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-50/80 rounded-xl border border-slate-200 px-3 py-2">
+                                    <span class="text-sm font-semibold text-slate-700">L</span>
+                                    <input type="number" min="0" id="carHelpFrom2" oninput="onCarHelpChange(2, this.value)"
+                                        class="clean-input w-16 text-center text-base font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1">
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-50/80 rounded-xl border border-slate-200 px-3 py-2">
+                                    <span class="text-sm font-semibold text-slate-700">T4</span>
+                                    <input type="number" min="0" id="carHelpFrom3" oninput="onCarHelpChange(3, this.value)"
+                                        class="clean-input w-16 text-center text-base font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1">
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-50/80 rounded-xl border border-slate-200 px-3 py-2">
+                                    <span class="text-sm font-semibold text-slate-700">T3</span>
+                                    <input type="number" min="0" id="carHelpFrom4" oninput="onCarHelpChange(4, this.value)"
+                                        class="clean-input w-16 text-center text-base font-bold text-slate-900 bg-white rounded-lg border border-slate-200 py-1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Summary Footer Bar -->
+                        <div class="pt-3 border-t border-orange-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-600">
+                                <span>ทีม Car ทำเอง: <strong id="carSelfCases" class="text-slate-900">58</strong> เคส</span>
+                                <span>ทีมอื่นช่วย: <strong id="carHelpedCases" class="text-slate-900">0</strong> เคส</span>
+                                <span>รวมทั้งหมด: <strong id="carTotalAllocated" class="text-slate-900">58</strong> / <strong id="carTargetNew" class="text-slate-900">58</strong> เคส</span>
+                            </div>
+                            <span id="carSummaryPill" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-700">
+                                ครบตามยอด New (58/58)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: ทีมอื่นๆ (M / Land / Truck Loan / Truck HP)
+             ========================================================= -->
+        <section id="tabPanel2" class="tab-panel hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">ทีมอื่นๆ (M, Land, Truck Loan, Truck HP)</h2>
+                    <p class="text-xs text-slate-500">ปรับยอดรอบก่อน 17:00, รอบ 17:00 และการช่วยงานข้ามทีมได้โดยตรง</p>
+                </div>
+            </div>
+            <div id="otherTeamsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: ตารางสรุป (ส่งงาน)
+             ========================================================= -->
+        <section id="tabPanel3" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-base">ตารางสรุป (ส่งงาน)</h2>
+                        <p class="text-xs text-slate-500">ลิงก์ข้อมูลอัตโนมัติจากแท็บ 1 และแท็บ 2</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Toggle Round View -->
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                            <button onclick="setSummaryRound('pre')" id="roundBtnPre"
+                                class="px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-500 hover:text-slate-900">
+                                รอบก่อน 17:00
+                            </button>
+                            <button onclick="setSummaryRound('post')" id="roundBtnPost"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm">
+                                รอบแก้ยอด 17:00 / แจกจริง
+                            </button>
+                        </div>
+                        <button onclick="copySummaryTable()"
+                            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                            <span>คัดลอกตาราง (Excel/Sheet)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto clean-scroll p-4">
+                    <table class="w-full text-sm text-center border-collapse min-w-[880px] border border-slate-300">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs font-semibold">
+                                <th rowspan="2" class="px-3 py-2.5 text-left w-[145px] border border-slate-300">Team</th>
+                                <th rowspan="2" class="px-2 py-2.5 w-[72px] border border-slate-300">คนทำงาน</th>
+                                <th rowspan="2" class="px-2 py-2.5 w-[78px] border border-slate-300">Pending<br><span class="font-normal">รวม</span></th>
+                                <th rowspan="2" class="px-2 py-2.5 w-[105px] border border-slate-300">New ทีมตัวเอง<br><span class="font-normal">(ต่อคน)</span></th>
+                                <th colspan="5" class="px-2 py-2 border border-slate-300 bg-slate-200/70">ช่วยงาน (ต่อคน)</th>
+                                <th rowspan="2" class="px-2 py-2.5 w-[88px] border border-slate-300 bg-slate-50">รวมงานสุทธิ<br><span class="font-normal">(ต่อคน)</span></th>
+                                <th rowspan="2" class="px-2 py-2.5 w-[105px] border border-slate-300 bg-slate-50">สถานะยอด</th>
+                            </tr>
+                            <tr class="text-[11px] font-semibold text-slate-700">
+                                <th class="px-1.5 py-2 w-[62px] border border-slate-300 bg-[#FED7AA]/50">Car</th>
+                                <th class="px-1.5 py-2 w-[62px] border border-slate-300 bg-[#E2E8F0]/70">M</th>
+                                <th class="px-1.5 py-2 w-[62px] border border-slate-300 bg-[#DCFCE7]/70">Land</th>
+                                <th class="px-1.5 py-2 w-[78px] border border-slate-300 bg-[#FCE7F3]/70">Truck Loan</th>
+                                <th class="px-1.5 py-2 w-[74px] border border-slate-300 bg-[#DBEAFE]/70">Truck HP</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryTableBody">
+                            <!-- Rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hidden Clipboard Buffer -->
+    <textarea id="copyBuffer" class="fixed -left-[9999px] top-0 opacity-0" aria-hidden="true"></textarea>
+
+    <!-- Reset Modal -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-base">รีเซ็ตข้อมูลประจำวัน</h3>
+                <button onclick="closeResetModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-2.5 text-sm">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="resetMode" value="keepStaff" checked class="mt-0.5 accent-slate-900">
+                    <div>
+                        <p class="font-semibold text-slate-800">ล้างเฉพาะยอดงาน</p>
+                        <p class="text-xs text-slate-500">เก็บจำนวนคนทำงานของทุกทีมไว้</p>
+                    </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="resetMode" value="all" class="mt-0.5 accent-slate-900">
+                    <div>
+                        <p class="font-semibold text-slate-800">ล้างทั้งหมดเป็น 0</p>
+                        <p class="text-xs text-slate-500">รวมถึงจำนวนคนทำงานด้วย</p>
+                    </div>
+                </label>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50">
+                    ยกเลิก
+                </button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
+                    ยืนยันรีเซ็ต
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastText">บันทึกเรียบร้อย</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'daily_alloc_rounds_v3';
+        const DATE_KEY = 'daily_alloc_rounds_date_v3';
+
+        const TEAMS = [
+            { id: 0, name: 'Car', short: 'Car', rowBg: '#FED7AA', cardBg: '#FFF7ED', border: '#FED7AA', dot: '#fb923c' },
+            { id: 1, name: 'M', short: 'M', rowBg: '#E2E8F0', cardBg: '#F8FAFC', border: '#CBD5E1', dot: '#64748b' },
+            { id: 2, name: 'Land', short: 'Land', rowBg: '#DCFCE7', cardBg: '#F0FDF4', border: '#BBF7D0', dot: '#22c55e' },
+            { id: 3, name: 'Truck Loan', short: 'Truck Loan', rowBg: '#FCE7F3', cardBg: '#FDF2F8', border: '#FBCFE8', dot: '#ec4899' },
+            { id: 4, name: 'Truck HP (ซื้อขาย)', short: 'Truck HP', rowBg: '#DBEAFE', cardBg: '#EFF6FF', border: '#BFDBFE', dot: '#3b82f6' }
+        ];
+
+        function createDefaultState() {
+            return {
+                teams: [
+                    // Car
+                    { staff: 29, prePending: 72, preNew: 63, postPending: 33, postNew: 58, overridePerPerson: 2 },
+                    // M
+                    { staff: 11, prePending: 19, preNew: 28, postPending: 15, postNew: 4, overridePerPerson: '' },
+                    // Land
+                    { staff: 9,  prePending: 6,  preNew: 5,  postPending: 36, postNew: 3, overridePerPerson: '' },
+                    // Truck Loan
+                    { staff: 7,  prePending: 1,  preNew: 4,  postPending: 1,  postNew: 0, overridePerPerson: '' },
+                    // Truck HP
+                    { staff: 2,  prePending: 4,  preNew: 0,  postPending: 0,  postNew: 0, overridePerPerson: '' }
+                ],
+                matrix: [
+                    [0, 0, 0, 0, 0],
+                    [0, 0, 1, 0, 0], // M ช่วย Land 1
+                    [0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0]
+                ]
+            };
+        }
+
+        let state = createDefaultState();
+        let currentTab = 1;
+        let summaryRound = 'post';
+
+        function formatDisplayDate(d) {
+            return d.toLocaleDateString('th-TH', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function getTodayKey() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function toNum(v) {
+            const n = parseFloat(v);
+            return isNaN(n) || n < 0 ? 0 : n;
+        }
+
+        function calcRoundUp(total, staff) {
+            const t = toNum(total);
+            const s = toNum(staff);
+            if (s <= 0 || t <= 0) return 0;
+            return Math.ceil(t / s);
+        }
+
+        function getEffectivePostPerPerson(teamObj) {
+            if (teamObj.overridePerPerson !== '' && teamObj.overridePerPerson !== null && teamObj.overridePerPerson !== undefined) {
+                return toNum(teamObj.overridePerPerson);
+            }
+            return calcRoundUp(teamObj.postNew, teamObj.staff);
+        }
+
+        function getTeamAllocatedTotal(idx, round) {
+            const t = state.teams[idx];
+            const selfPerPerson = round === 'pre' ? calcRoundUp(t.preNew, t.staff) : getEffectivePostPerPerson(t);
+            const selfCases = toNum(t.staff) * selfPerPerson;
+            let helpedCases = 0;
+            if (round === 'post') {
+                for (let from = 0; from < 5; from++) {
+                    if (from !== idx) {
+                        helpedCases += toNum(state.teams[from].staff) * toNum(state.matrix[from][idx]);
+                    }
+                }
+            }
+            return { selfPerPerson, selfCases, helpedCases, total: selfCases + helpedCases };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                localStorage.setItem(DATE_KEY, getTodayKey());
+            } catch (e) {
+                console.warn('Unable to save state to localStorage:', e);
+            }
+        }
+
+        function loadState() {
+            const todayKey = getTodayKey();
+            const dateEl = document.getElementById('todayDateLabel');
+            if (dateEl) dateEl.textContent = formatDisplayDate(new Date());
+
+            try {
+                const savedDate = localStorage.getItem(DATE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY);
+
+                if (raw && savedDate === todayKey) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.matrix)) {
+                        state = parsed;
+                        return;
+                    }
+                } else if (raw && savedDate && savedDate !== todayKey) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.teams)) {
+                        state = parsed;
+                        performReset(true, true);
+                        showToast('ขึ้นวันใหม่แล้ว ระบบรีเซ็ตยอดงานให้อัตโนมัติ (เก็บจำนวนคนทำงานไว้)');
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Unable to load state from localStorage:', e);
+            }
+
+            state = createDefaultState();
+            saveState();
+        }
+
+        function switchTab(tabNum) {
+            currentTab = tabNum;
+            for (let i = 1; i <= 3; i++) {
+                const panel = document.getElementById(`tabPanel${i}`);
+                const btn = document.getElementById(`tabBtn${i}`);
+                if (panel) {
+                    panel.classList.toggle('hidden', i !== tabNum);
+                }
+                if (btn) {
+                    if (i === tabNum) {
+                        btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5';
+                    } else {
+                        btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5';
+                    }
+                }
+            }
+            if (tabNum === 3) {
+                renderSummaryTable();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function syncCarTab() {
+            const car = state.teams[0];
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            setVal('carStaff', car.staff);
+            setVal('carPrePending', car.prePending);
+            setVal('carPreNew', car.preNew);
+            setVal('carPending', car.postPending);
+            setVal('carNewTotal', car.postNew);
+            setVal('carNewPerPerson', car.overridePerPerson);
+
+            for (let i = 1; i <= 4; i++) {
+                setVal(`carHelpFrom${i}`, state.matrix[i][0]);
+            }
+            updateCarSummaryBar();
+        }
+
+        function updateCarSummaryBar() {
+            const car = state.teams[0];
+            const preAvg = calcRoundUp(car.preNew, car.staff);
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setText('carPreAvg', preAvg);
+            setText('carPreAvgBox', preAvg);
+
+            const alloc = getTeamAllocatedTotal(0, 'post');
+            const target = toNum(car.postNew);
+            const diff = alloc.total - target;
+
+            setText('carSelfCases', alloc.selfCases);
+            setText('carHelpedCases', alloc.helpedCases);
+            setText('carTotalAllocated', alloc.total);
+            setText('carTargetNew', target);
+
+            const badge = document.getElementById('carStatusBadge');
+            const pill = document.getElementById('carSummaryPill');
+
+            if (badge && pill) {
+                if (diff >= 0) {
+                    const msg = diff === 0 ? `ครบตามยอด New (${alloc.total}/${target})` : `ครบเกินแผน +${diff} (${alloc.total}/${target})`;
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+                    badge.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>ครบแล้ว</span>`;
+                    pill.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-700';
+                    pill.textContent = msg;
+                } else {
+                    const msg = `ขาดอีก ${Math.abs(diff)} เคส (${alloc.total}/${target})`;
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700';
+                    badge.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>ยังขาด ${Math.abs(diff)} เคส</span>`;
+                    pill.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-100 text-rose-700';
+                    pill.textContent = msg;
+                }
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function renderOtherTeams() {
+            const container = document.getElementById('otherTeamsGrid');
+            if (!container) return;
+            container.innerHTML = [1, 2, 3, 4].map(idx => {
+                const team = TEAMS[idx];
+                const t = state.teams[idx];
+                const preAvg = calcRoundUp(t.preNew, t.staff);
+
+                const helpInputs = TEAMS.filter(x => x.id !== idx).map(target => {
+                    const isCar = target.id === 0;
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-white/90 rounded-lg border ${isCar ? 'border-orange-200 ring-1 ring-orange-100' : 'border-slate-200'} px-2.5 py-1.5">
+                            <span class="text-xs font-medium ${isCar ? 'text-orange-700' : 'text-slate-600'} truncate">${target.short}</span>
+                            <input type="number" min="0" id="otherHelp_${idx}_${target.id}" value="${state.matrix[idx][target.id]}"
+                                oninput="onOtherHelpChange(${idx}, ${target.id}, this.value)"
+                                class="clean-input w-12 text-center text-sm font-bold text-slate-900 bg-slate-50 rounded-md border border-slate-200 py-0.5">
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="rounded-2xl border shadow-sm overflow-hidden" style="background-color: ${team.cardBg}; border-color: ${team.border};">
+                        <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: ${team.border};">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${team.dot};"></span>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">${team.name}</h3>
+                            </div>
+                            <span class="text-xs font-medium text-slate-600">รวมสุทธิ/คน: <strong id="otherSum_${idx}" class="text-slate-900">0</strong></span>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <!-- รอบก่อน 17:00 -->
+                            <div class="bg-white/90 rounded-xl border border-slate-200/80 p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-700">รอบก่อน 17:00</span>
+                                    <span class="text-[11px] text-slate-500">เฉลี่ย New/คน: <strong id="otherPreAvg_${idx}" class="text-sky-700 font-bold">${preAvg}</strong></span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] text-slate-500 mb-1 text-center">คนทำงาน</label>
+                                        <input type="number" min="0" value="${t.staff}" oninput="onTeamFieldChange(${idx}, 'staff', this.value)"
+                                            class="clean-input w-full text-center text-base font-bold text-slate-900 bg-slate-50 rounded-lg border border-slate-200 py-1">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-slate-500 mb-1 text-center">Pending</label>
+                                        <input type="number" min="0" value="${t.prePending}" oninput="onTeamFieldChange(${idx}, 'prePending', this.value)"
+                                            class="clean-input w-full text-center text-base font-bold text-slate-900 bg-slate-50 rounded-lg border border-slate-200 py-1">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-slate-500 mb-1 text-center">New</label>
+                                        <input type="number" min="0" value="${t.preNew}" oninput="onTeamFieldChange(${idx}, 'preNew', this.value)"
+                                            class="clean-input w-full text-center text-base font-bold text-slate-900 bg-slate-50 rounded-lg border border-slate-200 py-1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- รอบแก้ยอด 17:00 / แจกจริง -->
+                            <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-100 text-orange-700">รอบแก้ยอด 17:00 / แจกจริง</span>
+                                    <span id="otherStatus_${idx}" class="text-[11px] font-semibold text-emerald-700">ครบแล้ว</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] text-slate-500 mb-1 text-center">Pending</label>
+                                        <input type="number" min="0" value="${t.postPending}" oninput="onTeamFieldChange(${idx}, 'postPending', this.value)"
+                                            class="clean-input w-full text-center text-base font-bold text-slate-900 bg-slate-50 rounded-lg border border-slate-200 py-1">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-slate-500 mb-1 text-center">New</label>
+                                        <input type="number" min="0" value="${t.postNew}" oninput="onTeamFieldChange(${idx}, 'postNew', this.value)"
+                                            class="clean-input w-full text-center text-base font-bold text-slate-900 bg-slate-50 rounded-lg border border-slate-200 py-1">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-amber-800 mb-1 text-center">ปรับแจกเอง</label>
+                                        <input type="number" min="0" value="${t.overridePerPerson}" placeholder="Auto"
+                                            oninput="onTeamFieldChange(${idx}, 'overridePerPerson', this.value)"
+                                            class="clean-input w-full text-center text-base font-bold text-amber-900 bg-amber-50/70 rounded-lg border border-amber-300 py-1">
+                                    </div>
+                                </div>
+
+                                <div class="pt-1.5 border-t border-slate-100">
+                                    <p class="text-[11px] font-semibold text-slate-500 mb-1.5">ช่วยงานทีมอื่น (เคส/คน)</p>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                        ${helpInputs}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateOtherRowTotals();
+        }
+
+        function updateOtherRowTotals() {
+            for (let idx = 1; idx <= 4; idx++) {
+                const t = state.teams[idx];
+                const preAvgEl = document.getElementById(`otherPreAvg_${idx}`);
+                if (preAvgEl) preAvgEl.textContent = calcRoundUp(t.preNew, t.staff);
+
+                const alloc = getTeamAllocatedTotal(idx, 'post');
+                let helpSum = 0;
+                for (let c = 0; c < 5; c++) {
+                    if (c !== idx) helpSum += toNum(state.matrix[idx][c]);
+                }
+                const el = document.getElementById(`otherSum_${idx}`);
+                if (el) el.textContent = alloc.selfPerPerson + helpSum;
+
+                const statusEl = document.getElementById(`otherStatus_${idx}`);
+                if (statusEl) {
+                    const diff = alloc.total - toNum(t.postNew);
+                    if (diff >= 0) {
+                        statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+                        statusEl.textContent = diff === 0 ? 'ครบพอดี' : `เกิน +${diff}`;
+                    } else {
+                        statusEl.className = 'text-[11px] font-semibold text-rose-600';
+                        statusEl.textContent = `ขาด ${Math.abs(diff)}`;
+                    }
+                }
+            }
+        }
+
+        function setSummaryRound(round) {
+            summaryRound = round;
+            const preBtn = document.getElementById('roundBtnPre');
+            const postBtn = document.getElementById('roundBtnPost');
+            if (preBtn && postBtn) {
+                if (round === 'pre') {
+                    preBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm';
+                    postBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-500 hover:text-slate-900';
+                } else {
+                    postBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm';
+                    preBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-500 hover:text-slate-900';
+                }
+            }
+            renderSummaryTable();
+        }
+
+        function renderSummaryTable() {
+            const isPre = summaryRound === 'pre';
+            const tbody = document.getElementById('summaryTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = TEAMS.map((team, r) => {
+                const t = state.teams[r];
+                const pendingVal = isPre ? toNum(t.prePending) : toNum(t.postPending);
+                const newTarget = isPre ? toNum(t.preNew) : toNum(t.postNew);
+                const alloc = getTeamAllocatedTotal(r, summaryRound);
+
+                let helpRowSum = 0;
+                const helpCells = TEAMS.map((_, c) => {
+                    if (r === c) {
+                        return `<td class="px-2 py-2.5 border border-slate-300 bg-slate-50 text-slate-500 font-medium">-</td>`;
+                    }
+                    const val = isPre ? 0 : toNum(state.matrix[r][c]);
+                    helpRowSum += val;
+                    return `<td class="px-2 py-2.5 border border-slate-300 ${val > 0 ? 'font-bold text-slate-900' : 'text-slate-300'}">${val > 0 ? val : ''}</td>`;
+                }).join('');
+
+                const netPerPerson = alloc.selfPerPerson + helpRowSum;
+                const diff = alloc.total - newTarget;
+                const statusBadge = diff >= 0
+                    ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">${diff === 0 ? 'ครบ (0)' : `เกิน (+${diff})`}</span>`
+                    : `<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">ขาด (${diff})</span>`;
+
+                return `
+                    <tr>
+                        <td class="px-3 py-2.5 text-left font-semibold text-slate-900 border border-slate-300" style="background-color: ${team.rowBg};">
+                            ${team.name}
+                        </td>
+                        <td class="px-2 py-2.5 border border-slate-300 font-medium">${toNum(t.staff)}</td>
+                        <td class="px-2 py-2.5 border border-slate-300">${pendingVal > 0 ? pendingVal : ''}</td>
+                        <td class="px-2 py-2.5 border border-slate-300 font-semibold">${alloc.selfPerPerson > 0 ? alloc.selfPerPerson : ''}</td>
+                        ${helpCells}
+                        <td class="px-2 py-2.5 border border-slate-300 font-bold text-slate-900 bg-slate-50/70">${netPerPerson}</td>
+                        <td class="px-2 py-2.5 border border-slate-300 bg-slate-50/70">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function onTeamFieldChange(idx, field, value) {
+            if (field === 'overridePerPerson') {
+                state.teams[idx].overridePerPerson = value === '' ? '' : toNum(value);
+            } else {
+                state.teams[idx][field] = toNum(value);
+            }
+            saveState();
+            updateCarSummaryBar();
+            updateOtherRowTotals();
+            if (currentTab === 3) renderSummaryTable();
+        }
+
+        function onCarHelpChange(helperIdx, value) {
+            const num = toNum(value);
+            state.matrix[helperIdx][0] = num;
+            const otherEl = document.getElementById(`otherHelp_${helperIdx}_0`);
+            if (otherEl) otherEl.value = num;
+            saveState();
+            updateCarSummaryBar();
+            updateOtherRowTotals();
+            if (currentTab === 3) renderSummaryTable();
+        }
+
+        function onOtherHelpChange(fromIdx, toIdx, value) {
+            const num = toNum(value);
+            state.matrix[fromIdx][toIdx] = num;
+            if (toIdx === 0) {
+                const carEl = document.getElementById(`carHelpFrom${fromIdx}`);
+                if (carEl) carEl.value = num;
+            }
+            saveState();
+            updateCarSummaryBar();
+            updateOtherRowTotals();
+            if (currentTab === 3) renderSummaryTable();
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const buffer = document.getElementById('copyBuffer');
+            buffer.value = text;
+            buffer.select();
+            buffer.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('ไม่สามารถคัดลอกได้ กรุณาลองอีกครั้ง', true);
+            }
+        }
+
+        function copySummaryTable() {
+            const isPre = summaryRound === 'pre';
+            const roundLabel = isPre ? 'รอบก่อน 17:00' : 'รอบแก้ยอด 17:00 / แจกจริง';
+            const rows = [
+                [`Team (${roundLabel})`, 'คนทำงาน', 'Pending รวม', 'New ทีมตัวเอง(ต่อคน)', 'ช่วย Car', 'ช่วย M', 'ช่วย Land', 'ช่วย Truck Loan', 'ช่วย Truck HP', 'รวมงานสุทธิ(ต่อคน)', 'สถานะยอด'].join('\t')
+            ];
+            TEAMS.forEach((team, r) => {
+                const t = state.teams[r];
+                const pendingVal = isPre ? toNum(t.prePending) : toNum(t.postPending);
+                const newTarget = isPre ? toNum(t.preNew) : toNum(t.postNew);
+                const alloc = getTeamAllocatedTotal(r, summaryRound);
+                let helpRowSum = 0;
+                const helpCols = TEAMS.map((_, c) => {
+                    if (r === c) return '-';
+                    const v = isPre ? 0 : toNum(state.matrix[r][c]);
+                    helpRowSum += v;
+                    return v > 0 ? v : '';
+                });
+                const diff = alloc.total - newTarget;
+                const statusText = diff >= 0 ? (diff === 0 ? 'ครบ (0)' : `เกิน (+${diff})`) : `ขาด (${diff})`;
+                rows.push([
+                    team.name,
+                    toNum(t.staff),
+                    pendingVal || '',
+                    alloc.selfPerPerson || '',
+                    ...helpCols,
+                    alloc.selfPerPerson + helpRowSum,
+                    statusText
+                ].join('\t'));
+            });
+            copyToClipboard(rows.join('\n'), `คัดลอกตาราง${roundLabel}แล้ว (วางใน Excel ได้เลย)`);
+        }
+
+        function openResetModal() {
+            const m = document.getElementById('resetModal');
+            if (m) {
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            }
+        }
+
+        function closeResetModal() {
+            const m = document.getElementById('resetModal');
+            if (m) {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+        }
+
+        function performReset(keepStaff, isAuto = false) {
+            state.teams = state.teams.map(t => ({
+                staff: keepStaff ? t.staff : 0,
+                prePending: 0,
+                preNew: 0,
+                postPending: 0,
+                postNew: 0,
+                overridePerPerson: ''
+            }));
+            state.matrix = [
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0]
+            ];
+            saveState();
+            syncCarTab();
+            renderOtherTeams();
+            renderSummaryTable();
+            if (!isAuto) {
+                showToast(keepStaff ? 'รีเซ็ตยอดงานแล้ว (เก็บคนทำงานไว้)' : 'รีเซ็ตข้อมูลทั้งหมดแล้ว');
+            }
+        }
+
+        function confirmReset() {
+            const mode = document.querySelector('input[name="resetMode"]:checked').value;
+            performReset(mode === 'keepStaff', false);
+            closeResetModal();
+        }
+
+        let toastTimeout = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            if (!toast || !toastText) return;
+            toastText.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            syncCarTab();
+            renderOtherTeams();
+            setSummaryRound('post');
+            switchTab(1);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
