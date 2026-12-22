@@ -338,6 +338,8 @@
                                 <th class="px-4 py-3 font-bold">ทีม</th>
                                 <th class="px-4 py-3 font-bold text-right">Pending</th>
                                 <th class="px-4 py-3 font-bold text-right">New</th>
+                                <th class="px-4 py-3 font-bold text-right text-emerald-700">รับเข้า (+)</th>
+                                <th class="px-4 py-3 font-bold text-right text-rose-600">ช่วยออก (-)</th>
                                 <th class="px-4 py-3 font-bold text-right">รวมสุทธิ</th>
                                 <th class="px-4 py-3 font-bold text-right">คน</th>
                                 <th class="px-4 py-3 font-bold text-right text-indigo-700">แจก/คน</th>
@@ -501,16 +503,7 @@
             return isNaN(n) || n < 0 ? 0 : n;
         }
 
-        function calcRoundUp(total, people) {
-            if (!people || people <= 0) return 0;
-            return Math.ceil(total / people);
-        }
-
-        function getTeamAllocatedTotal(idx, round) {
-            const t = state.teams[idx];
-            const pendingVal = round === "before" ? toNum(t.pending) : toNum(t.pending17);
-            const newVal = round === "before" ? toNum(t.newBefore) : toNum(t.new17);
-            const base = pendingVal + newVal;
+        function getTeamHelpTotals(idx) {
             let helpIn = 0;
             let helpOut = 0;
             for (let i = 0; i < 5; i++) {
@@ -519,6 +512,15 @@
                     helpOut += toNum(state.matrix[idx][i]);
                 }
             }
+            return { helpIn, helpOut };
+        }
+
+        function getTeamAllocatedTotal(idx, round) {
+            const t = state.teams[idx];
+            const pendingVal = round === "before" ? toNum(t.pending) : toNum(t.pending17);
+            const newVal = round === "before" ? toNum(t.newBefore) : toNum(t.new17);
+            const base = pendingVal + newVal;
+            const { helpIn, helpOut } = getTeamHelpTotals(idx);
             return Math.max(0, base + helpIn - helpOut);
         }
 
@@ -780,10 +782,10 @@
                                 localStorage.setItem(DATE_KEY, today);
                             } catch (e) {}
                             syncCarTab();
-                            renderOtherTeams();
+                            syncOtherTeamsValues();
                             if (currentTab === 5) {
                                 renderSummaryTable();
-                                renderMatrixTable();
+                                syncMatrixValues();
                             }
                             isApplyingRemote = false;
                         }
@@ -827,7 +829,7 @@
 
         function setVal(id, val) {
             const el = document.getElementById(id);
-            if (el) el.value = val;
+            if (el && document.activeElement !== el) el.value = val;
         }
 
         function syncCarTab() {
@@ -882,37 +884,37 @@
                             <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (ก่อน 17:00)</label>
-                                    <input type="number" min="0" inputmode="numeric" value="${t.pending}"
+                                    <input id="team_${idx}_pending" type="number" min="0" inputmode="numeric" value="${t.pending}"
                                         oninput="onTeamFieldChange(${idx}, 'pending', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">New (ก่อน 17:00)</label>
-                                    <input type="number" min="0" inputmode="numeric" value="${t.newBefore}"
+                                    <input id="team_${idx}_newBefore" type="number" min="0" inputmode="numeric" value="${t.newBefore}"
                                         oninput="onTeamFieldChange(${idx}, 'newBefore', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (หลัง 17:00)</label>
-                                    <input type="number" min="0" inputmode="numeric" value="${t.pending17 || 0}"
+                                    <input id="team_${idx}_pending17" type="number" min="0" inputmode="numeric" value="${t.pending17 || 0}"
                                         oninput="onTeamFieldChange(${idx}, 'pending17', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">New (หลัง 17:00)</label>
-                                    <input type="number" min="0" inputmode="numeric" value="${t.new17}"
+                                    <input id="team_${idx}_new17" type="number" min="0" inputmode="numeric" value="${t.new17}"
                                         oninput="onTeamFieldChange(${idx}, 'new17', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">จำนวนคนทำงาน</label>
-                                    <input type="number" min="0" inputmode="numeric" value="${t.people}"
+                                    <input id="team_${idx}_people" type="number" min="0" inputmode="numeric" value="${t.people}"
                                         oninput="onTeamFieldChange(${idx}, 'people', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-indigo-700 outline-none">
                                 </div>
                                 <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 col-span-2 sm:col-span-1">
                                     <label class="block text-[11px] font-semibold text-amber-700 mb-1">ปรับแจกเอง / คน</label>
-                                    <input type="number" min="0" inputmode="numeric" placeholder="อัตโนมัติ" value="${t.overridePerPerson === "" ? "" : t.overridePerPerson}"
+                                    <input id="team_${idx}_overridePerPerson" type="number" min="0" inputmode="numeric" placeholder="อัตโนมัติ" value="${t.overridePerPerson === "" ? "" : t.overridePerPerson}"
                                         oninput="onTeamFieldChange(${idx}, 'overridePerPerson', this.value)"
                                         class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-lg font-bold text-amber-800 placeholder:text-xs placeholder:font-normal outline-none">
                                 </div>
@@ -941,16 +943,34 @@
             });
         }
 
+        function syncOtherTeamsValues() {
+            [1, 2, 3, 4].forEach((idx) => {
+                const t = state.teams[idx];
+                setVal(`team_${idx}_pending`, t.pending);
+                setVal(`team_${idx}_newBefore`, t.newBefore);
+                setVal(`team_${idx}_pending17`, t.pending17 || 0);
+                setVal(`team_${idx}_new17`, t.new17);
+                setVal(`team_${idx}_people`, t.people);
+                setVal(`team_${idx}_overridePerPerson`, t.overridePerPerson === "" ? "" : t.overridePerPerson);
+                TEAMS.filter((dest) => dest.id !== idx).forEach((dest) => {
+                    setVal(`otherHelp_${idx}_${dest.id}`, state.matrix[idx][dest.id] || 0);
+                });
+            });
+            updateOtherRowTotals();
+        }
+
         function setSummaryRound(round) {
             summaryRound = round;
             const beforeBtn = document.getElementById("roundBeforeBtn");
             const afterBtn = document.getElementById("round17Btn");
-            if (round === "before") {
-                beforeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition";
-                afterBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition";
-            } else {
-                afterBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition";
-                beforeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition";
+            if (beforeBtn && afterBtn) {
+                if (round === "before") {
+                    beforeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition";
+                    afterBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition";
+                } else {
+                    afterBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition";
+                    beforeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition";
+                }
             }
             renderSummaryTable();
         }
@@ -963,6 +983,7 @@
                 const t = state.teams[idx];
                 const pendingVal = summaryRound === "before" ? toNum(t.pending) : toNum(t.pending17);
                 const newVal = summaryRound === "before" ? toNum(t.newBefore) : toNum(t.new17);
+                const { helpIn, helpOut } = getTeamHelpTotals(idx);
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
                 const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(netTotal, toNum(t.people));
                 return `
@@ -970,6 +991,8 @@
                         <td class="px-4 py-3 font-bold text-slate-900">${team.name}</td>
                         <td class="px-4 py-3 text-right font-medium">${pendingVal}</td>
                         <td class="px-4 py-3 text-right font-medium">${newVal}</td>
+                        <td class="px-4 py-3 text-right font-semibold text-emerald-700">${helpIn > 0 ? '+' + helpIn : '0'}</td>
+                        <td class="px-4 py-3 text-right font-semibold text-rose-600">${helpOut > 0 ? '-' + helpOut : '0'}</td>
                         <td class="px-4 py-3 text-right font-bold text-slate-900">${netTotal}</td>
                         <td class="px-4 py-3 text-right font-medium">${toNum(t.people)}</td>
                         <td class="px-4 py-3 text-right font-extrabold text-indigo-700">${perPerson}</td>
@@ -999,7 +1022,7 @@
                     grandTotal += val;
                     return `
                         <td class="px-2 py-2">
-                            <input type="number" min="0" inputmode="numeric" value="${val}"
+                            <input id="matrix_${fromIdx}_${toIdx}" type="number" min="0" inputmode="numeric" value="${val}"
                                 oninput="onMatrixCellChange(${fromIdx}, ${toIdx}, this.value)"
                                 class="w-16 text-center bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-sm font-bold ${val > 0 ? 'text-indigo-700 bg-indigo-50/50 border-indigo-200' : 'text-slate-600'} outline-none focus:border-indigo-500">
                         </td>
@@ -1009,7 +1032,7 @@
                     <tr class="hover:bg-slate-50/60 transition">
                         <td class="px-3 py-2.5 text-left font-bold text-slate-900 whitespace-nowrap">${TEAMS[fromIdx].name}</td>
                         ${cells}
-                        <td class="px-3 py-2.5 font-bold text-rose-600">${rowTotal}</td>
+                        <td id="matrixRowTotal_${fromIdx}" class="px-3 py-2.5 font-bold text-rose-600">${rowTotal}</td>
                     </tr>
                 `;
             }).join("");
@@ -1017,10 +1040,51 @@
             tfoot.innerHTML = `
                 <tr>
                     <td class="px-3 py-3 text-left text-emerald-700 whitespace-nowrap">รวมรับเข้า</td>
-                    ${visibleIds.map((id) => `<td class="px-3 py-3 text-emerald-700">${colTotals[id]}</td>`).join("")}
-                    <td class="px-3 py-3 text-slate-900">${grandTotal}</td>
+                    ${visibleIds.map((id) => `<td id="matrixColTotal_${id}" class="px-3 py-3 text-emerald-700">${colTotals[id]}</td>`).join("")}
+                    <td id="matrixGrandTotal" class="px-3 py-3 text-slate-900">${grandTotal}</td>
                 </tr>
             `;
+        }
+
+        function updateMatrixTotals() {
+            const visibleIds = [0, 1, 2, 3, 4];
+            const colTotals = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+            let grandTotal = 0;
+
+            visibleIds.forEach((fromIdx) => {
+                let rowTotal = 0;
+                visibleIds.forEach((toIdx) => {
+                    if (fromIdx === toIdx) return;
+                    const val = toNum(state.matrix[fromIdx][toIdx]);
+                    rowTotal += val;
+                    colTotals[toIdx] += val;
+                    grandTotal += val;
+                    const inputEl = document.getElementById(`matrix_${fromIdx}_${toIdx}`);
+                    if (inputEl) {
+                        inputEl.className = `w-16 text-center bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-sm font-bold ${val > 0 ? 'text-indigo-700 bg-indigo-50/50 border-indigo-200' : 'text-slate-600'} outline-none focus:border-indigo-500`;
+                    }
+                });
+                const rowEl = document.getElementById(`matrixRowTotal_${fromIdx}`);
+                if (rowEl) rowEl.textContent = rowTotal;
+            });
+
+            visibleIds.forEach((id) => {
+                const colEl = document.getElementById(`matrixColTotal_${id}`);
+                if (colEl) colEl.textContent = colTotals[id];
+            });
+            const grandEl = document.getElementById("matrixGrandTotal");
+            if (grandEl) grandEl.textContent = grandTotal;
+        }
+
+        function syncMatrixValues() {
+            const visibleIds = [0, 1, 2, 3, 4];
+            visibleIds.forEach((fromIdx) => {
+                visibleIds.forEach((toIdx) => {
+                    if (fromIdx === toIdx) return;
+                    setVal(`matrix_${fromIdx}_${toIdx}`, toNum(state.matrix[fromIdx][toIdx]));
+                });
+            });
+            updateMatrixTotals();
         }
 
         // Input Handlers
@@ -1079,7 +1143,7 @@
             updateCarSummaryBar();
             updateOtherRowTotals();
             renderSummaryTable();
-            renderMatrixTable();
+            updateMatrixTotals();
         }
 
         // Reset Handlers
@@ -1120,10 +1184,11 @@
                 const t = state.teams[idx];
                 const pendingVal = summaryRound === "before" ? toNum(t.pending) : toNum(t.pending17);
                 const newVal = summaryRound === "before" ? toNum(t.newBefore) : toNum(t.new17);
+                const { helpIn, helpOut } = getTeamHelpTotals(idx);
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
                 const people = toNum(t.people);
                 const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(netTotal, people);
-                lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รวม ${netTotal} | ${people} คน | แจก ${perPerson}/คน`);
+                lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รับเข้า +${helpIn} | ช่วยออก -${helpOut} | รวม ${netTotal} | ${people} คน | แจก ${perPerson}/คน`);
             });
             const text = lines.join("\n");
             const textarea = document.createElement("textarea");
