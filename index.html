@@ -158,12 +158,7 @@
                     <button onclick="handleLogout()" title="ออกจากระบบ"
                         class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tabs Navigation (Separate Tabs: Car, M, T4, T3, สรุป) -->
+        <!-- Tabs Navigation (Separate Tabs: Car, M, Land, T4, T3, สรุป) -->
         <div class="max-w-5xl mx-auto px-4 pb-2.5 overflow-x-auto clean-scroll">
             <div class="inline-flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/80">
                 <button id="tabBtn0" onclick="switchTab(0)"
@@ -178,15 +173,20 @@
                 </button>
                 <button id="tabBtn2" onclick="switchTab(2)"
                     class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
-                    <i data-lucide="truck" class="w-4 h-4"></i>
-                    <span>T4</span>
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    <span>Land</span>
                 </button>
                 <button id="tabBtn3" onclick="switchTab(3)"
                     class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
                     <i data-lucide="truck" class="w-4 h-4"></i>
-                    <span>T3</span>
+                    <span>T4</span>
                 </button>
                 <button id="tabBtn4" onclick="switchTab(4)"
+                    class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="truck" class="w-4 h-4"></i>
+                    <span>T3</span>
+                </button>
+                <button id="tabBtn5" onclick="switchTab(5)"
                     class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
                     <i data-lucide="table" class="w-4 h-4"></i>
                     <span>สรุป</span>
@@ -252,10 +252,15 @@
                             <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
                             <span>งานที่ทีมอื่นมาช่วยทีม Car (ดึงยอดไปแจก)</span>
                         </h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="carHelpersGrid">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="carHelpersGrid">
                             <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
                                 <label for="carHelpFrom1" class="block text-[11px] font-semibold text-emerald-800 mb-1">M ช่วย Car</label>
                                 <input id="carHelpFrom1" type="number" min="0" inputmode="numeric" oninput="onCarHelpChange(1, this.value)"
+                                    class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-emerald-900 outline-none">
+                            </div>
+                            <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
+                                <label for="carHelpFrom2" class="block text-[11px] font-semibold text-emerald-800 mb-1">Land ช่วย Car</label>
+                                <input id="carHelpFrom2" type="number" min="0" inputmode="numeric" oninput="onCarHelpChange(2, this.value)"
                                     class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-emerald-900 outline-none">
                             </div>
                             <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
@@ -279,28 +284,23 @@
             <div id="teamCardContainer1"></div>
         </section>
 
-        <!-- Panel 2: ทีม T4 -->
+        <!-- Panel 2: ทีม Land -->
         <section id="tabPanel2" class="hidden space-y-4">
+            <div id="teamCardContainer2"></div>
+        </section>
+
+        <!-- Panel 3: ทีม T4 -->
+        <section id="tabPanel3" class="hidden space-y-4">
             <div id="teamCardContainer3"></div>
         </section>
 
-        <!-- Panel 3: ทีม T3 -->
-        <section id="tabPanel3" class="hidden space-y-4">
+        <!-- Panel 4: ทีม T3 -->
+        <section id="tabPanel4" class="hidden space-y-4">
             <div id="teamCardContainer4"></div>
         </section>
 
-        <!-- Panel 4: Summary Table -->
-        <section id="tabPanel4" class="hidden space-y-4">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-3 bg-slate-50">
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900">ตารางสรุปแจกงานประจำวัน</h2>
-                        <p class="text-xs text-slate-500">เลือกดูรอบก่อน 17:00 หรือหลัง 17:00 แล้วกดคัดลอกส่งงาน</p>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200">
-                            <button id="roundBeforeBtn" onclick="setSummaryRound('before')"
-                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">
+        <!-- Panel 5: Summary Table -->
+        <section id="tabPanel5" class="hidden space-y-4">
                                 ก่อน 17:00
                             </button>
                             <button id="round17Btn" onclick="setSummaryRound('after')"
@@ -351,6 +351,7 @@
                                 <th class="px-3 py-3 font-bold text-left whitespace-nowrap">ทีมที่ช่วย \ ช่วยทีม</th>
                                 <th class="px-3 py-3 font-bold">Car</th>
                                 <th class="px-3 py-3 font-bold">M</th>
+                                <th class="px-3 py-3 font-bold">Land</th>
                                 <th class="px-3 py-3 font-bold">T4</th>
                                 <th class="px-3 py-3 font-bold">T3</th>
                                 <th class="px-3 py-3 font-bold text-rose-600 whitespace-nowrap">รวมช่วยออก</th>
@@ -765,7 +766,10 @@
                             } catch (e) {}
                             syncCarTab();
                             renderOtherTeams();
-                            if (currentTab === 4) renderSummaryTable();
+                            if (currentTab === 5) {
+                                renderSummaryTable();
+                                renderMatrixTable();
+                            }
                             isApplyingRemote = false;
                         }
                     }
@@ -787,7 +791,7 @@
         // UI Rendering
         function switchTab(tabNum) {
             currentTab = tabNum;
-            for (let i = 0; i <= 4; i++) {
+            for (let i = 0; i <= 5; i++) {
                 const panel = document.getElementById(`tabPanel${i}`);
                 if (panel) panel.classList.toggle("hidden", i !== tabNum);
                 const btn = document.getElementById(`tabBtn${i}`);
@@ -799,7 +803,7 @@
                     }
                 }
             }
-            if (tabNum === 4) {
+            if (tabNum === 5) {
                 renderSummaryTable();
                 renderMatrixTable();
             }
@@ -820,6 +824,7 @@
             setVal("carPeople", t.people);
             setVal("carOverride", t.overridePerPerson === "" ? "" : t.overridePerPerson);
             setVal("carHelpFrom1", state.matrix[1][0] || 0);
+            setVal("carHelpFrom2", state.matrix[2][0] || 0);
             setVal("carHelpFrom3", state.matrix[3][0] || 0);
             setVal("carHelpFrom4", state.matrix[4][0] || 0);
             updateCarSummaryBar();
@@ -834,13 +839,13 @@
         }
 
         function renderOtherTeams() {
-            const visibleIds = [1, 3, 4]; // M, T4, T3
+            const visibleIds = [1, 2, 3, 4]; // M, Land, T4, T3
             visibleIds.forEach((idx) => {
                 const container = document.getElementById(`teamCardContainer${idx}`);
                 if (!container) return;
                 const team = TEAMS[idx];
                 const t = state.teams[idx];
-                const helpInputs = TEAMS.filter((dest) => dest.id !== idx && dest.id !== 2).map((dest) => `
+                const helpInputs = TEAMS.filter((dest) => dest.id !== idx).map((dest) => `
                     <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                         <label for="otherHelp_${idx}_${dest.id}" class="block text-[11px] font-semibold text-slate-600 mb-1">ช่วย ${dest.name}</label>
                         <input id="otherHelp_${idx}_${dest.id}" type="number" min="0" inputmode="numeric" value="${state.matrix[idx][dest.id] || 0}"
@@ -902,7 +907,7 @@
                                     <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-500"></i>
                                     <span>ช่วยงานทีมอื่น</span>
                                 </h3>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${helpInputs}</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${helpInputs}</div>
                             </div>
                         </div>
                     </div>
@@ -912,7 +917,7 @@
         }
 
         function updateOtherRowTotals() {
-            [1, 3, 4].forEach((idx) => {
+            [1, 2, 3, 4].forEach((idx) => {
                 const badge = document.getElementById(`otherTotalBadge_${idx}`);
                 if (!badge) return;
                 const totalBefore = getTeamAllocatedTotal(idx, "before");
@@ -938,7 +943,7 @@
         function renderSummaryTable() {
             const tbody = document.getElementById("summaryTableBody");
             if (!tbody) return;
-            const rows = [0, 1, 3, 4].map((idx) => {
+            const rows = [0, 1, 2, 3, 4].map((idx) => {
                 const team = TEAMS[idx];
                 const t = state.teams[idx];
                 const pendingVal = summaryRound === "before" ? toNum(t.pending) : toNum(t.pending17);
@@ -963,8 +968,8 @@
             const tbody = document.getElementById("matrixTableBody");
             const tfoot = document.getElementById("matrixTableFoot");
             if (!tbody || !tfoot) return;
-            const visibleIds = [0, 1, 3, 4]; // Car, M, T4, T3
-            const colTotals = { 0: 0, 1: 0, 3: 0, 4: 0 };
+            const visibleIds = [0, 1, 2, 3, 4]; // Car, M, Land, T4, T3
+            const colTotals = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
             let grandTotal = 0;
 
             tbody.innerHTML = visibleIds.map((fromIdx) => {
@@ -1013,7 +1018,7 @@
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
-            if (currentTab === 4) renderSummaryTable();
+            if (currentTab === 5) renderSummaryTable();
         }
 
         function onCarHelpChange(helperIdx, value) {
@@ -1024,7 +1029,10 @@
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
-            if (currentTab === 4) renderSummaryTable();
+            if (currentTab === 5) {
+                renderSummaryTable();
+                renderMatrixTable();
+            }
         }
 
         function onOtherHelpChange(fromIdx, toIdx, value) {
@@ -1037,7 +1045,7 @@
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
-            if (currentTab === 4) {
+            if (currentTab === 5) {
                 renderSummaryTable();
                 renderMatrixTable();
             }
@@ -1077,7 +1085,10 @@
             if (!skipPush) pushStateToCloud();
             syncCarTab();
             renderOtherTeams();
-            if (currentTab === 4) renderSummaryTable();
+            if (currentTab === 5) {
+                renderSummaryTable();
+                renderMatrixTable();
+            }
             if (!silent) showToast("รีเซ็ตยอดวันนี้เรียบร้อยแล้ว");
         }
         function confirmReset() {
@@ -1089,7 +1100,7 @@
             const roundLabel = summaryRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
             const dateText = formatDisplayDate();
             const lines = [`สรุปแจกงานประจำวัน (${dateText})`, `รอบ: ${roundLabel}`, "--------------------------------"];
-            [0, 1, 3, 4].forEach((idx) => {
+            [0, 1, 2, 3, 4].forEach((idx) => {
                 const team = TEAMS[idx];
                 const t = state.teams[idx];
                 const pendingVal = summaryRound === "before" ? toNum(t.pending) : toNum(t.pending17);
