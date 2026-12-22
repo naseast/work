@@ -1,8 +1,9 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="แจกงานประจำวัน">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
     <title>ระบบจัดสรรแจกงานประจำวัน (Daily Work Allocation)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -40,6 +41,75 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
+    <!-- Auth Gate Overlay (Login / Register) -->
+    <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-slate-900 px-6 py-5 text-white flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-base leading-tight">ระบบจัดสรรแจกงานประจำวัน</h2>
+                    <p class="text-xs text-slate-300">กรุณาเข้าสู่ระบบเพื่อใช้งานและซิงค์ข้อมูลทีม</p>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <!-- Mode Switcher -->
+                <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="authModeLoginBtn" onclick="setAuthMode('login')"
+                        class="py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition">
+                        เข้าสู่ระบบ
+                    </button>
+                    <button type="button" id="authModeRegisterBtn" onclick="setAuthMode('register')"
+                        class="py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-900 transition">
+                        สมัครสมาชิก
+                    </button>
+                </div>
+
+                <!-- Error Box -->
+                <div id="authErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 font-medium"></div>
+
+                <!-- Auth Form -->
+                <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                    <div>
+                        <label for="authUsername" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username)</label>
+                        <input type="text" id="authUsername" required placeholder="เช่น somchai หรือ admin01" autocomplete="username"
+                            class="clean-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900">
+                        <p class="text-[10px] text-slate-400 mt-1">ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข หรือจุด/ขีด (ไม่ต้องใส่ @)</p>
+                    </div>
+                    <div>
+                        <label for="authPassword" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+                        <input type="password" id="authPassword" required minlength="8" placeholder="อย่างน้อย 8 ตัวอักษร"
+                            oninput="updatePasswordChecklist(this.value)"
+                            class="clean-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900">
+                        <ul id="authPasswordRules" class="hidden mt-2 space-y-1 text-[11px] bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-500">
+                            <li id="pwRuleLen" class="flex items-center gap-1.5"><span>○</span> ความยาวอย่างน้อย 8 ตัวอักษร</li>
+                            <li id="pwRuleUpper" class="flex items-center gap-1.5"><span>○</span> ตัวพิมพ์ใหญ่ (A–Z) อย่างน้อย 1 ตัว</li>
+                            <li id="pwRuleLower" class="flex items-center gap-1.5"><span>○</span> ตัวพิมพ์เล็ก (a–z) อย่างน้อย 1 ตัว</li>
+                            <li id="pwRuleNum" class="flex items-center gap-1.5"><span>○</span> ตัวเลข (0–9) อย่างน้อย 1 ตัว</li>
+                            <li id="pwRuleSpec" class="flex items-center gap-1.5"><span>○</span> อักขระพิเศษ (! @ # $ % & * _ ฯลฯ) อย่างน้อย 1 ตัว</li>
+                        </ul>
+                    </div>
+                    <div id="authConfirmWrap" class="hidden">
+                        <label for="authConfirmPassword" class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่าน</label>
+                        <input type="password" id="authConfirmPassword" minlength="8" placeholder="กรอกรหัสผ่านอีกครั้ง"
+                            class="clean-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900">
+                    </div>
+
+                    <button type="submit" id="authSubmitBtn"
+                        class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                        <span id="authSubmitText">เข้าสู่ระบบ</span>
+                    </button>
+                </form>
+
+                <p class="text-[11px] text-center text-slate-400">
+                    ยืนยันตัวตนด้วย Firebase Authentication
+                </p>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Header -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -56,11 +126,24 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span id="userEmailBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 max-w-[180px] truncate">
+                    <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span id="userEmailText" class="truncate"></span>
+                </span>
+                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                    <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="syncStatusText">โหมดเครื่องเดียว</span>
+                </span>
                 <button onclick="openResetModal()"
                     class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     <span>รีเซ็ตยอด</span>
+                </button>
+                <button id="logoutBtn" onclick="handleLogout()"
+                    class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">ออก</span>
                 </button>
             </div>
         </div>
@@ -339,54 +422,293 @@
         <span id="toastText">บันทึกเรียบร้อย</span>
     </div>
 
-    <script>
-        const STORAGE_KEY = 'daily_alloc_rounds_v3';
-        const DATE_KEY = 'daily_alloc_rounds_date_v3';
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const TEAMS = [
-            { id: 0, name: 'Car', short: 'Car', rowBg: '#FED7AA', cardBg: '#FFF7ED', border: '#FED7AA', dot: '#fb923c' },
-            { id: 1, name: 'M', short: 'M', rowBg: '#E2E8F0', cardBg: '#F8FAFC', border: '#CBD5E1', dot: '#64748b' },
-            { id: 2, name: 'Land', short: 'Land', rowBg: '#DCFCE7', cardBg: '#F0FDF4', border: '#BBF7D0', dot: '#22c55e' },
-            { id: 3, name: 'Truck Loan', short: 'Truck Loan', rowBg: '#FCE7F3', cardBg: '#FDF2F8', border: '#FBCFE8', dot: '#ec4899' },
-            { id: 4, name: 'Truck HP (ซื้อขาย)', short: 'Truck HP', rowBg: '#DBEAFE', cardBg: '#EFF6FF', border: '#BFDBFE', dot: '#3b82f6' }
-        ];
+        // หากนำไปวางบน GitHub Pages ให้นำ firebaseConfig จาก Firebase Console มาแทนที่ด้านล่างนี้
+        const customFirebaseConfig = {
+            apiKey: "AIzaSyD9tf003JaOk9P3qhD6O2GYFpT0I9f6E4I",
+            authDomain: "daily-work-allocation.firebaseapp.com",
+            projectId: "daily-work-allocation",
+            storageBucket: "daily-work-allocation.firebasestorage.app",
+            messagingSenderId: "697560501707",
+            appId: "1:697560501707:web:570b05b0c39871f66dba4e",
+            measurementId: "G-SQ378VFRVE"
+        };
 
-        function createDefaultState() {
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let sharedDocRef = null;
+        let unsubscribeSnapshot = null;
+        let saveTimer = null;
+        let isApplyingRemote = false;
+        let authMode = 'login';
+
+        function setSyncUI(mode, text) {
+            const dot = document.getElementById('syncStatusDot');
+            const label = document.getElementById('syncStatusText');
+            const badge = document.getElementById('syncStatusBadge');
+            if (!dot || !label || !badge) return;
+            label.textContent = text;
+            if (mode === 'online') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else if (mode === 'saving') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+            } else if (mode === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200';
+            }
+        }
+
+        function serializeState(st) {
             return {
-                teams: [
-                    // Car
-                    { staff: 29, prePending: 72, preNew: 63, postPending: 33, postNew: 58, overridePerPerson: 2 },
-                    // M
-                    { staff: 11, prePending: 19, preNew: 28, postPending: 15, postNew: 4, overridePerPerson: '' },
-                    // Land
-                    { staff: 9,  prePending: 6,  preNew: 5,  postPending: 36, postNew: 3, overridePerPerson: '' },
-                    // Truck Loan
-                    { staff: 7,  prePending: 1,  preNew: 4,  postPending: 1,  postNew: 0, overridePerPerson: '' },
-                    // Truck HP
-                    { staff: 2,  prePending: 4,  preNew: 0,  postPending: 0,  postNew: 0, overridePerPerson: '' }
-                ],
-                matrix: [
-                    [0, 0, 0, 0, 0],
-                    [0, 0, 1, 0, 0], // M ช่วย Land 1
-                    [0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0]
-                ]
+                dateKey: window.getTodayKey ? window.getTodayKey() : '',
+                teams: st.teams,
+                matrixJson: JSON.stringify(st.matrix),
+                updatedAt: Date.now()
             };
         }
 
-        let state = createDefaultState();
+        function deserializeRemote(data) {
+            if (!data || !Array.isArray(data.teams)) return null;
+            let matrix = [
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0]
+            ];
+            if (typeof data.matrixJson === 'string') {
+                try {
+                    const parsed = JSON.parse(data.matrixJson);
+                    if (Array.isArray(parsed) && parsed.length === 5) matrix = parsed;
+                } catch (e) {}
+            }
+            return { teams: data.teams, matrix };
+        }
+
+        window.pushStateToCloud = (st) => {
+            if (!sharedDocRef || isApplyingRemote) return;
+            clearTimeout(saveTimer);
+            setSyncUI('saving', 'กำลังซิงค์...');
+            saveTimer = setTimeout(async () => {
+                try {
+                    await setDoc(sharedDocRef, serializeState(st));
+                    setSyncUI('online', 'ออนไลน์ · ซิงค์หลายคน');
+                } catch (err) {
+                    console.error('Cloud save error:', err);
+                    setSyncUI('error', 'ซิงค์ไม่สำเร็จ');
+                }
+            }, 300);
+        };
+
+        function setAuthError(msg) {
+            const box = document.getElementById('authErrorBox');
+            if (!box) return;
+            if (!msg) {
+                box.classList.add('hidden');
+                box.textContent = '';
+            } else {
+                box.classList.remove('hidden');
+                box.textContent = msg;
+            }
+        }
+
+        function mapAuthError(code) {
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                return 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+            }
+            if (code === 'auth/email-already-in-use') {
+                return 'ชื่อผู้ใช้นี้ถูกใช้งานแล้ว กรุณาเข้าสู่ระบบแทน';
+            }
+            if (code === 'auth/weak-password') {
+                return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+            }
+            if (code === 'auth/invalid-email') {
+                return 'รูปแบบชื่อผู้ใช้ไม่ถูกต้อง (ใช้ภาษาอังกฤษ/ตัวเลข ไม่มีเว้นวรรค)';
+            }
+            if (code === 'auth/operation-not-allowed') {
+                return 'กรุณาเปิดใช้งาน Email/Password ใน Firebase Console > Authentication > Sign-in method';
+            }
+            return 'เกิดข้อผิดพลาดในการยืนยันตัวตน กรุณาลองอีกครั้ง';
+        }
+
+        function usernameToEmail(username) {
+            const cleaned = username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+            if (!cleaned) return '';
+            return `${cleaned}@dailywork.app`;
+        }
+
+        function emailToUsername(email) {
+            if (!email) return '';
+            return email.replace(/@dailywork\.app$/i, '');
+        }
+
+        function checkPasswordRules(pw) {
+            return {
+                len: pw.length >= 8,
+                upper: /[A-Z]/.test(pw),
+                lower: /[a-z]/.test(pw),
+                num: /[0-9]/.test(pw),
+                spec: /[^A-Za-z0-9\s]/.test(pw)
+            };
+        }
+
+        function setRuleItem(id, ok) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const icon = el.querySelector('span');
+            if (ok) {
+                el.className = 'flex items-center gap-1.5 text-emerald-700 font-medium';
+                if (icon) icon.textContent = '✓';
+            } else {
+                el.className = 'flex items-center gap-1.5 text-slate-500';
+                if (icon) icon.textContent = '○';
+            }
+        }
+
+        window.updatePasswordChecklist = function(pw) {
+            const r = checkPasswordRules(pw || '');
+            setRuleItem('pwRuleLen', r.len);
+            setRuleItem('pwRuleUpper', r.upper);
+            setRuleItem('pwRuleLower', r.lower);
+            setRuleItem('pwRuleNum', r.num);
+            setRuleItem('pwRuleSpec', r.spec);
+        };
+
+        window.setAuthMode = function(mode) {
+            authMode = mode;
+            setAuthError('');
+            const loginBtn = document.getElementById('authModeLoginBtn');
+            const regBtn = document.getElementById('authModeRegisterBtn');
+            const confirmWrap = document.getElementById('authConfirmWrap');
+            const confirmInput = document.getElementById('authConfirmPassword');
+            const rulesList = document.getElementById('authPasswordRules');
+            const pwInput = document.getElementById('authPassword');
+            const submitText = document.getElementById('authSubmitText');
+            if (mode === 'login') {
+                loginBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition';
+                regBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-900 transition';
+                confirmWrap.classList.add('hidden');
+                if (rulesList) rulesList.classList.add('hidden');
+                if (pwInput) pwInput.minLength = 6;
+                confirmInput.required = false;
+                submitText.textContent = 'เข้าสู่ระบบ';
+            } else {
+                regBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition';
+                loginBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-900 transition';
+                confirmWrap.classList.remove('hidden');
+                if (rulesList) rulesList.classList.remove('hidden');
+                if (pwInput) {
+                    pwInput.minLength = 8;
+                    window.updatePasswordChecklist(pwInput.value);
+                }
+                confirmInput.required = true;
+                submitText.textContent = 'สมัครสมาชิก';
+            }
+        };
+
+        window.handleAuthSubmit = async function(event) {
+            event.preventDefault();
+            if (!auth) {
+                setAuthError('ยังไม่ได้เชื่อมต่อ Firebase Authentication');
+                return;
+            }
+            setAuthError('');
+            const rawUsername = document.getElementById('authUsername').value.trim();
+            const email = usernameToEmail(rawUsername);
+            if (!email) {
+                setAuthError('กรุณาใส่ชื่อผู้ใช้เป็นภาษาอังกฤษหรือตัวเลข');
+                return;
+            }
+            const password = document.getElementById('authPassword').value;
+            const confirmPassword = document.getElementById('authConfirmPassword').value;
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const submitText = document.getElementById('authSubmitText');
+
+            if (authMode === 'register') {
+                const r = checkPasswordRules(password);
+                if (!r.len || !r.upper || !r.lower || !r.num || !r.spec) {
+                    setAuthError('รหัสผ่านยังไม่ครบตามเงื่อนไข (อย่างน้อย 8 ตัว, พิมพ์ใหญ่, พิมพ์เล็ก, ตัวเลข และอักขระพิเศษ)');
+                    return;
+                }
+                if (password !== confirmPassword) {
+                    setAuthError('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+                    return;
+                }
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitText) submitText.textContent = 'กำลังดำเนินการ...';
+
+            try {
+                if (authMode === 'login') {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                console.error('Auth error:', err);
+                setAuthError(mapAuthError(err.code));
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitText) submitText.textContent = authMode === 'login' ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+            }
+        };
+
+        window.handleLogout = async function() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+            } catch (err) {
+                console.error('Logout error:', err);
+            }
+        };
+
+        const STORAGE_KEY = 'daily_work_allocation_state_v2';
+        const DATE_KEY = 'daily_work_allocation_date_v2';
+
+        const TEAMS = [
+            { id: 0, name: 'Car', short: 'Car', cardBg: '#FFF7ED', rowBg: '#FFEDD5', border: '#FED7AA', dot: '#FB923C' },
+            { id: 1, name: 'M', short: 'M', cardBg: '#F8FAFC', rowBg: '#F1F5F9', border: '#CBD5E1', dot: '#64748B' },
+            { id: 2, name: 'Land', short: 'Land', cardBg: '#F0FDF4', rowBg: '#DCFCE7', border: '#BBF7D0', dot: '#22C55E' },
+            { id: 3, name: 'Truck Loan', short: 'T4', cardBg: '#FDF2F8', rowBg: '#FCE7F3', border: '#FBCFE8', dot: '#EC4899' },
+            { id: 4, name: 'Truck HP (ซื้อขาย)', short: 'T3', cardBg: '#EFF6FF', rowBg: '#DBEAFE', border: '#BFDBFE', dot: '#3B82F6' }
+        ];
+
+        let state = {
+            teams: [
+                { staff: 29, prePending: 72, preNew: 63, postPending: 33, postNew: 58, overridePerPerson: 2 },
+                { staff: 11, prePending: 19, preNew: 28, postPending: 15, postNew: 4, overridePerPerson: 4 },
+                { staff: 9, prePending: 6, preNew: 5, postPending: 36, postNew: 3, overridePerPerson: 3 },
+                { staff: 7, prePending: 1, preNew: 4, postPending: 1, postNew: 0, overridePerPerson: '' },
+                { staff: 2, prePending: 4, preNew: 0, postPending: 0, postNew: 0, overridePerPerson: '' }
+            ],
+            matrix: [
+                [0, 0, 0, 0, 0],
+                [0, 0, 1, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0]
+            ]
+        };
+
         let currentTab = 1;
         let summaryRound = 'post';
-
-        function formatDisplayDate(d) {
-            return d.toLocaleDateString('th-TH', {
-                weekday: 'short',
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
-        }
 
         function getTodayKey() {
             const d = new Date();
@@ -396,34 +718,41 @@
             return `${y}-${m}-${day}`;
         }
 
+        function formatDisplayDate(d) {
+            return d.toLocaleDateString('th-TH', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
         function toNum(v) {
-            const n = parseFloat(v);
-            return isNaN(n) || n < 0 ? 0 : n;
+            const n = Number(v);
+            return Number.isFinite(n) && n >= 0 ? n : 0;
         }
 
         function calcRoundUp(total, staff) {
-            const t = toNum(total);
             const s = toNum(staff);
+            const t = toNum(total);
             if (s <= 0 || t <= 0) return 0;
             return Math.ceil(t / s);
         }
 
-        function getEffectivePostPerPerson(teamObj) {
-            if (teamObj.overridePerPerson !== '' && teamObj.overridePerPerson !== null && teamObj.overridePerPerson !== undefined) {
-                return toNum(teamObj.overridePerPerson);
-            }
-            return calcRoundUp(teamObj.postNew, teamObj.staff);
-        }
-
-        function getTeamAllocatedTotal(idx, round) {
+        function getTeamAllocatedTotal(idx, round = 'post') {
             const t = state.teams[idx];
-            const selfPerPerson = round === 'pre' ? calcRoundUp(t.preNew, t.staff) : getEffectivePostPerPerson(t);
-            const selfCases = toNum(t.staff) * selfPerPerson;
+            const staff = toNum(t.staff);
+            const isPre = round === 'pre';
+            const newTarget = isPre ? toNum(t.preNew) : toNum(t.postNew);
+            const selfPerPerson = (!isPre && t.overridePerPerson !== '' && t.overridePerPerson !== null && t.overridePerPerson !== undefined)
+                ? toNum(t.overridePerPerson)
+                : calcRoundUp(newTarget, staff);
+            const selfCases = staff * selfPerPerson;
             let helpedCases = 0;
-            if (round === 'post') {
-                for (let from = 0; from < 5; from++) {
-                    if (from !== idx) {
-                        helpedCases += toNum(state.teams[from].staff) * toNum(state.matrix[from][idx]);
+            if (!isPre) {
+                for (let helperIdx = 0; helperIdx < 5; helperIdx++) {
+                    if (helperIdx !== idx) {
+                        helpedCases += toNum(state.teams[helperIdx].staff) * toNum(state.matrix[helperIdx][idx]);
                     }
                 }
             }
@@ -437,38 +766,52 @@
             } catch (e) {
                 console.warn('Unable to save state to localStorage:', e);
             }
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud(state);
+            }
         }
+
+        window.getTodayKey = getTodayKey;
+        window.getCurrentState = () => state;
+        window.applyRemoteState = (remoteState, remoteDateKey) => {
+            const todayKey = getTodayKey();
+            if (remoteDateKey && remoteDateKey !== todayKey) {
+                state = remoteState;
+                performReset(true, true);
+                return;
+            }
+            state = remoteState;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                localStorage.setItem(DATE_KEY, todayKey);
+            } catch (e) {}
+            syncCarTab();
+            renderOtherTeams();
+            if (currentTab === 3) renderSummaryTable();
+        };
 
         function loadState() {
             const todayKey = getTodayKey();
-            const dateEl = document.getElementById('todayDateLabel');
-            if (dateEl) dateEl.textContent = formatDisplayDate(new Date());
+            const labelEl = document.getElementById('todayDateLabel');
+            if (labelEl) labelEl.textContent = formatDisplayDate(new Date());
 
             try {
                 const savedDate = localStorage.getItem(DATE_KEY);
                 const raw = localStorage.getItem(STORAGE_KEY);
-
-                if (raw && savedDate === todayKey) {
+                if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.matrix)) {
                         state = parsed;
-                        return;
                     }
-                } else if (raw && savedDate && savedDate !== todayKey) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.teams)) {
-                        state = parsed;
-                        performReset(true, true);
-                        showToast('ขึ้นวันใหม่แล้ว ระบบรีเซ็ตยอดงานให้อัตโนมัติ (เก็บจำนวนคนทำงานไว้)');
-                        return;
-                    }
+                }
+                if (savedDate && savedDate !== todayKey) {
+                    performReset(true, true);
+                } else {
+                    localStorage.setItem(DATE_KEY, todayKey);
                 }
             } catch (e) {
                 console.warn('Unable to load state from localStorage:', e);
             }
-
-            state = createDefaultState();
-            saveState();
         }
 
         function switchTab(tabNum) {
@@ -476,9 +819,7 @@
             for (let i = 1; i <= 3; i++) {
                 const panel = document.getElementById(`tabPanel${i}`);
                 const btn = document.getElementById(`tabBtn${i}`);
-                if (panel) {
-                    panel.classList.toggle('hidden', i !== tabNum);
-                }
+                if (panel) panel.classList.toggle('hidden', i !== tabNum);
                 if (btn) {
                     if (i === tabNum) {
                         btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5';
@@ -487,9 +828,7 @@
                     }
                 }
             }
-            if (tabNum === 3) {
-                renderSummaryTable();
-            }
+            if (tabNum === 3) renderSummaryTable();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
@@ -499,6 +838,7 @@
                 const el = document.getElementById(id);
                 if (el) el.value = val;
             };
+
             setVal('carStaff', car.staff);
             setVal('carPrePending', car.prePending);
             setVal('carPreNew', car.preNew);
@@ -882,6 +1222,65 @@
             setSummaryRound('post');
             switchTab(1);
             if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            // Initialize Firebase Auth & Real-time Firestore Sync
+            try {
+                const app = initializeApp(customFirebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'daily-work-allocation';
+                sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'daily_state', 'shared');
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    const gate = document.getElementById('authGate');
+                    const logoutBtn = document.getElementById('logoutBtn');
+                    const userBadge = document.getElementById('userEmailBadge');
+                    const userText = document.getElementById('userEmailText');
+
+                    if (user) {
+                        if (gate) gate.classList.add('hidden');
+                        if (logoutBtn) logoutBtn.classList.remove('hidden');
+                        if (userBadge) userBadge.classList.remove('hidden');
+                        if (userText) userText.textContent = emailToUsername(user.email) || user.uid.slice(0, 8);
+
+                        if (unsubscribeSnapshot) unsubscribeSnapshot();
+                        setSyncUI('saving', 'กำลังเชื่อมต่อ...');
+                        unsubscribeSnapshot = onSnapshot(
+                            sharedDocRef,
+                            (snap) => {
+                                if (snap.exists()) {
+                                    const data = snap.data();
+                                    const remoteState = deserializeRemote(data);
+                                    if (remoteState) {
+                                        isApplyingRemote = true;
+                                        window.applyRemoteState(remoteState, data.dateKey);
+                                        isApplyingRemote = false;
+                                    }
+                                }
+                                setSyncUI('online', 'ออนไลน์ · ซิงค์หลายคน');
+                            },
+                            (err) => {
+                                console.error('Firestore snapshot error:', err);
+                                setSyncUI('error', 'ซิงค์ไม่สำเร็จ');
+                            }
+                        );
+                    } else {
+                        if (unsubscribeSnapshot) {
+                            unsubscribeSnapshot();
+                            unsubscribeSnapshot = null;
+                        }
+                        if (gate) gate.classList.remove('hidden');
+                        if (logoutBtn) logoutBtn.classList.add('hidden');
+                        if (userBadge) userBadge.classList.add('hidden');
+                        setSyncUI('offline', 'รอเข้าสู่ระบบ');
+                    }
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setSyncUI('error', 'เชื่อมต่อไม่ได้');
+            }
         });
     </script>
 </body>
