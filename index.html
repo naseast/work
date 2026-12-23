@@ -196,11 +196,6 @@
                     <i data-lucide="table" class="w-4 h-4"></i>
                     <span>สรุป</span>
                 </button>
-                <button id="tabBtn6" onclick="switchTab(6)"
-                    class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
-                    <i data-lucide="hand-helping" class="w-4 h-4"></i>
-                    <span>เสนอช่วย</span>
-                </button>
             </div>
         </div>
     </header>
@@ -257,31 +252,86 @@
                     </div>
 
                     <!-- Helper teams helping Car -->
-                    <div class="border-t border-slate-100 pt-4">
-                        <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-1.5">
-                            <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
-                            <span>งานที่ทีมอื่นมาช่วยทีม Car (ดึงยอดไปแจก)</span>
-                        </h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="carHelpersGrid">
-                            <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
-                                <label for="carHelpFrom1" class="block text-[11px] font-semibold text-emerald-800 mb-1">M ช่วย Car</label>
-                                <input id="carHelpFrom1" type="number" min="0" inputmode="numeric" oninput="onCarHelpChange(1, this.value)"
-                                    class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-emerald-900 outline-none">
+                    <div class="border-t border-slate-100 pt-4 space-y-3">
+                        <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
+                            <h3 class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-600"></i>
+                                <span>Car เสนอช่วยทีมอื่น</span>
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="bg-white border border-rose-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerOut_0_1" class="text-[11px] font-semibold text-rose-700">ช่วย M</label>
+                                        <span id="offerOutCases_0_1" class="text-[10px] font-bold text-rose-600"></span>
+                                    </div>
+                                    <input id="offerOut_0_1" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(0, 1, this.value)"
+                                        class="w-full bg-rose-50/40 border border-rose-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-rose-500">
+                                </div>
+                                <div class="bg-white border border-rose-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerOut_0_2" class="text-[11px] font-semibold text-rose-700">ช่วย Land</label>
+                                        <span id="offerOutCases_0_2" class="text-[10px] font-bold text-rose-600"></span>
+                                    </div>
+                                    <input id="offerOut_0_2" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(0, 2, this.value)"
+                                        class="w-full bg-rose-50/40 border border-rose-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-rose-500">
+                                </div>
+                                <div class="bg-white border border-rose-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerOut_0_3" class="text-[11px] font-semibold text-rose-700">ช่วย T4</label>
+                                        <span id="offerOutCases_0_3" class="text-[10px] font-bold text-rose-600"></span>
+                                    </div>
+                                    <input id="offerOut_0_3" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(0, 3, this.value)"
+                                        class="w-full bg-rose-50/40 border border-rose-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-rose-500">
+                                </div>
+                                <div class="bg-white border border-rose-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerOut_0_4" class="text-[11px] font-semibold text-rose-700">ช่วย T3</label>
+                                        <span id="offerOutCases_0_4" class="text-[10px] font-bold text-rose-600"></span>
+                                    </div>
+                                    <input id="offerOut_0_4" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(0, 4, this.value)"
+                                        class="w-full bg-rose-50/40 border border-rose-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-rose-500">
+                                </div>
                             </div>
-                            <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
-                                <label for="carHelpFrom2" class="block text-[11px] font-semibold text-emerald-800 mb-1">Land ช่วย Car</label>
-                                <input id="carHelpFrom2" type="number" min="0" inputmode="numeric" oninput="onCarHelpChange(2, this.value)"
-                                    class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-emerald-900 outline-none">
-                            </div>
-                            <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
-                                <label for="carHelpFrom3" class="block text-[11px] font-semibold text-emerald-800 mb-1">T4 ช่วย Car</label>
-                                <input id="carHelpFrom3" type="number" min="0" inputmode="numeric" oninput="onCarHelpChange(3, this.value)"
-                                    class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-emerald-900 outline-none">
-                            </div>
-                            <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
-                                <label for="carHelpFrom4" class="block text-[11px] font-semibold text-emerald-800 mb-1">T3 ช่วย Car</label>
-                                <input id="carHelpFrom4" type="number" min="0" inputmode="numeric" oninput="onCarHelpChange(4, this.value)"
-                                    class="w-full bg-white border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-emerald-900 outline-none">
+                        </div>
+
+                        <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                            <h3 class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
+                                <span>ทีมอื่นมาช่วย Car</span>
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="carHelpersGrid">
+                                <div class="bg-white border border-emerald-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerIn_1_0" class="text-[11px] font-semibold text-emerald-700">M มาช่วย</label>
+                                        <span id="offerInCases_1_0" class="text-[10px] font-bold text-emerald-600"></span>
+                                    </div>
+                                    <input id="offerIn_1_0" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(1, 0, this.value)"
+                                        class="w-full bg-emerald-50/40 border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-emerald-500">
+                                </div>
+                                <div class="bg-white border border-emerald-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerIn_2_0" class="text-[11px] font-semibold text-emerald-700">Land มาช่วย</label>
+                                        <span id="offerInCases_2_0" class="text-[10px] font-bold text-emerald-600"></span>
+                                    </div>
+                                    <input id="offerIn_2_0" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(2, 0, this.value)"
+                                        class="w-full bg-emerald-50/40 border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-emerald-500">
+                                </div>
+                                <div class="bg-white border border-emerald-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerIn_3_0" class="text-[11px] font-semibold text-emerald-700">T4 มาช่วย</label>
+                                        <span id="offerInCases_3_0" class="text-[10px] font-bold text-emerald-600"></span>
+                                    </div>
+                                    <input id="offerIn_3_0" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(3, 0, this.value)"
+                                        class="w-full bg-emerald-50/40 border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-emerald-500">
+                                </div>
+                                <div class="bg-white border border-emerald-200/80 rounded-2xl p-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="offerIn_4_0" class="text-[11px] font-semibold text-emerald-700">T3 มาช่วย</label>
+                                        <span id="offerInCases_4_0" class="text-[10px] font-bold text-emerald-600"></span>
+                                    </div>
+                                    <input id="offerIn_4_0" type="number" min="0" inputmode="numeric" value="0" oninput="onOfferHelpChange(4, 0, this.value)"
+                                        class="w-full bg-emerald-50/40 border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-emerald-500">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -418,24 +468,6 @@
                         <tbody id="offerSummaryTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
-            </div>
-        </section>
-
-        <!-- Panel 6: เสนอช่วยทีมอื่น (Offer Help Tab) -->
-        <section id="tabPanel6" class="hidden space-y-4">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-emerald-50/80 px-5 py-4 border-b border-emerald-100 flex items-center justify-between flex-wrap gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-                            <i data-lucide="hand-helping" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-bold text-slate-900">เสนอตัวช่วยทีมอื่น (ทุกทีม)</h2>
-                            <p class="text-xs text-slate-500">กรอกจำนวนงาน/คน ที่แต่ละทีมเสนอช่วยทีมอื่น — ข้อมูลจะซิงค์กับตาราง Matrix และหน้าสรุปอัตโนมัติ</p>
-                        </div>
-                    </div>
-                </div>
-                <div id="offerHelpContainer" class="p-5 grid grid-cols-1 gap-4"></div>
             </div>
         </section>
     </main>
@@ -844,13 +876,11 @@
                             } catch (e) {}
                             syncCarTab();
                             syncOtherTeamsValues();
+                            syncOfferTabValues();
                             if (currentTab === 5) {
                                 renderSummaryTable();
                                 syncMatrixValues();
                                 renderOfferSummaryTable();
-                            }
-                            if (currentTab === 6) {
-                                syncOfferTabValues();
                             }
                             isApplyingRemote = false;
                         }
@@ -873,7 +903,7 @@
         // UI Rendering
         function switchTab(tabNum) {
             currentTab = tabNum;
-            for (let i = 0; i <= 6; i++) {
+            for (let i = 0; i <= 5; i++) {
                 const panel = document.getElementById(`tabPanel${i}`);
                 if (panel) panel.classList.toggle("hidden", i !== tabNum);
                 const btn = document.getElementById(`tabBtn${i}`);
@@ -889,9 +919,8 @@
                 renderSummaryTable();
                 renderMatrixTable();
                 renderOfferSummaryTable();
-            }
-            if (tabNum === 6) {
-                renderOfferTab();
+            } else {
+                syncOfferTabValues();
             }
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
@@ -909,10 +938,7 @@
             setVal("carNew17", t.new17);
             setVal("carPeople", t.people);
             setVal("carOverride", t.overridePerPerson === "" ? "" : t.overridePerPerson);
-            setVal("carHelpFrom1", state.matrix[1][0] || 0);
-            setVal("carHelpFrom2", state.matrix[2][0] || 0);
-            setVal("carHelpFrom3", state.matrix[3][0] || 0);
-            setVal("carHelpFrom4", state.matrix[4][0] || 0);
+            syncOfferTabValues();
             updateCarSummaryBar();
         }
 
@@ -931,14 +957,40 @@
                 if (!container) return;
                 const team = TEAMS[idx];
                 const t = state.teams[idx];
-                const helpInputs = TEAMS.filter((dest) => dest.id !== idx).map((dest) => `
-                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-                        <label for="otherHelp_${idx}_${dest.id}" class="block text-[11px] font-semibold text-slate-600 mb-1">ช่วย ${dest.name}</label>
-                        <input id="otherHelp_${idx}_${dest.id}" type="number" min="0" inputmode="numeric" value="${state.matrix[idx][dest.id] || 0}"
-                            oninput="onOtherHelpChange(${idx}, ${dest.id}, this.value)"
-                            class="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none">
-                    </div>
-                `).join("");
+                const people = toNum(t.people);
+
+                const offerOutInputs = TEAMS.filter((dest) => dest.id !== idx).map((dest) => {
+                    const val = toNum(state.matrix[idx][dest.id]);
+                    const totalCases = val * people;
+                    return `
+                        <div class="bg-white border border-rose-200/80 rounded-2xl p-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="offerOut_${idx}_${dest.id}" class="text-[11px] font-semibold text-rose-700">ช่วย ${dest.name}</label>
+                                <span id="offerOutCases_${idx}_${dest.id}" class="text-[10px] font-bold text-rose-600">${val > 0 ? `= ${totalCases} เคส` : ""}</span>
+                            </div>
+                            <input id="offerOut_${idx}_${dest.id}" type="number" min="0" inputmode="numeric" value="${val}"
+                                oninput="onOfferHelpChange(${idx}, ${dest.id}, this.value)"
+                                class="w-full bg-rose-50/40 border border-rose-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-rose-500">
+                        </div>
+                    `;
+                }).join("");
+
+                const offerInInputs = TEAMS.filter((other) => other.id !== idx).map((other) => {
+                    const otherPeople = toNum(state.teams[other.id].people);
+                    const val = toNum(state.matrix[other.id][idx]);
+                    const totalCases = val * otherPeople;
+                    return `
+                        <div class="bg-white border border-emerald-200/80 rounded-2xl p-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="offerIn_${other.id}_${idx}" class="text-[11px] font-semibold text-emerald-700">${other.name} มาช่วย</label>
+                                <span id="offerInCases_${other.id}_${idx}" class="text-[10px] font-bold text-emerald-600">${val > 0 ? `= ${totalCases} เคส` : ""}</span>
+                            </div>
+                            <input id="offerIn_${other.id}_${idx}" type="number" min="0" inputmode="numeric" value="${val}"
+                                oninput="onOfferHelpChange(${other.id}, ${idx}, this.value)"
+                                class="w-full bg-emerald-50/40 border border-emerald-200 rounded-xl px-3 py-1.5 text-base font-bold text-slate-900 outline-none focus:border-emerald-500">
+                        </div>
+                    `;
+                }).join("");
 
                 container.innerHTML = `
                     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
@@ -988,12 +1040,21 @@
                                         class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-lg font-bold text-amber-800 placeholder:text-xs placeholder:font-normal outline-none">
                                 </div>
                             </div>
-                            <div class="border-t border-slate-100 pt-4">
-                                <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-1.5">
-                                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-500"></i>
-                                    <span>ช่วยงานทีมอื่น</span>
-                                </h3>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${helpInputs}</div>
+                            <div class="border-t border-slate-100 pt-4 space-y-3">
+                                <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
+                                    <h3 class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+                                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-600"></i>
+                                        <span>${team.name} เสนอช่วยทีมอื่น</span>
+                                    </h3>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${offerOutInputs}</div>
+                                </div>
+                                <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                                    <h3 class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                                        <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
+                                        <span>ทีมอื่นมาช่วย ${team.name}</span>
+                                    </h3>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${offerInInputs}</div>
+                                </div>
                             </div>
                         </div>
                     </div>
