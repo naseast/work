@@ -420,6 +420,7 @@
                             <tr>
                                 <th class="px-4 py-3 font-bold">ทีมที่เสนอช่วย</th>
                                 <th class="px-4 py-3 font-bold">เสนอช่วยทีม</th>
+                                <th class="px-4 py-3 font-bold text-right">งาน/คน</th>
                                 <th class="px-4 py-3 font-bold text-right">จำนวนคน</th>
                                 <th class="px-4 py-3 font-bold text-right text-emerald-700">รวมทั้งหมด (เคส)</th>
                             </tr>
@@ -1270,11 +1271,13 @@
 
         function syncOfferTabValues() {
             TEAMS.forEach((fromTeam) => {
+                const fromPeople = toNum(state.teams[fromTeam.id].people);
                 TEAMS.filter((toTeam) => toTeam.id !== fromTeam.id).forEach((toTeam) => {
-                    const val = toNum(state.matrix[fromTeam.id][toTeam.id]);
-                    const totalText = val > 0 ? `= ${val} เคส` : "";
-                    setVal(`offerOut_${fromTeam.id}_${toTeam.id}`, val);
-                    setVal(`offerIn_${fromTeam.id}_${toTeam.id}`, val);
+                    const perPerson = toNum(state.matrix[fromTeam.id][toTeam.id]);
+                    const totalCases = perPerson * fromPeople;
+                    const totalText = perPerson > 0 ? `= ${totalCases} เคส` : "";
+                    setVal(`offerOut_${fromTeam.id}_${toTeam.id}`, perPerson);
+                    setVal(`offerIn_${fromTeam.id}_${toTeam.id}`, perPerson);
                     const outCaseEl = document.getElementById(`offerOutCases_${fromTeam.id}_${toTeam.id}`);
                     if (outCaseEl) outCaseEl.textContent = totalText;
                     const inCaseEl = document.getElementById(`offerInCases_${fromTeam.id}_${toTeam.id}`);
@@ -1291,12 +1294,14 @@
                 const people = toNum(state.teams[fromTeam.id].people);
                 TEAMS.forEach((toTeam) => {
                     if (fromTeam.id === toTeam.id) return;
-                    const totalCases = toNum(state.matrix[fromTeam.id][toTeam.id]);
-                    if (totalCases > 0) {
+                    const perPerson = toNum(state.matrix[fromTeam.id][toTeam.id]);
+                    if (perPerson > 0) {
+                        const totalCases = perPerson * people;
                         rows.push(`
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="px-4 py-3 font-bold text-slate-900">${fromTeam.name}</td>
                                 <td class="px-4 py-3 font-semibold text-indigo-700">${toTeam.name}</td>
+                                <td class="px-4 py-3 text-right font-semibold">${perPerson}</td>
                                 <td class="px-4 py-3 text-right font-medium">${people}</td>
                                 <td class="px-4 py-3 text-right font-extrabold text-emerald-700">รวม ${String(totalCases).padStart(2, "0")} เคส</td>
                             </tr>
@@ -1305,7 +1310,7 @@
                 });
             });
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-slate-400">ยังไม่มีรายการเสนอตัวช่วยทีมอื่นในวันนี้</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">ยังไม่มีรายการเสนอตัวช่วยทีมอื่นในวันนี้</td></tr>`;
             } else {
                 tbody.innerHTML = rows.join("");
             }
@@ -1470,19 +1475,21 @@
             const dateText = formatDisplayDate();
             const lines = [`สรุปเคสช่วยงานข้ามทีม (${dateText})`, "--------------------------------"];
             [0, 1, 2, 3, 4].forEach((fromIdx) => {
+                const people = toNum(state.teams[fromIdx].people);
                 const helped = [];
                 [0, 1, 2, 3, 4].forEach((toIdx) => {
                     if (fromIdx === toIdx) return;
-                    const totalCases = toNum(state.matrix[fromIdx][toIdx]);
-                    if (totalCases > 0) {
+                    const perPerson = toNum(state.matrix[fromIdx][toIdx]);
+                    if (perPerson > 0) {
+                        const totalCases = perPerson * people;
                         const padded = String(totalCases).padStart(2, "0");
-                        helped.push(`${TEAMS[toIdx].name}: รวม ${padded} เคส`);
+                        helped.push(`${TEAMS[toIdx].name}: คนละ ${perPerson} (รวม ${padded} เคส)`);
                     }
                 });
                 if (helped.length > 0) {
-                    lines.push(`${TEAMS[fromIdx].name} ช่วย -> ${helped.join(", ")}`);
+                    lines.push(`${TEAMS[fromIdx].name} (${people} คน) ช่วย -> ${helped.join(", ")}`);
                 } else {
-                    lines.push(`${TEAMS[fromIdx].name} ช่วย -> รวม 00 เคส`);
+                    lines.push(`${TEAMS[fromIdx].name} (${people} คน) ช่วย -> รวม 00 เคส`);
                 }
             });
             const text = lines.join("\n");
