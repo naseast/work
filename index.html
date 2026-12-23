@@ -218,7 +218,7 @@
                 </div>
 
                 <div class="p-5 space-y-5">
-                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                         <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                             <label for="carPending" class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (ก่อน 17:00)</label>
                             <input id="carPending" type="number" min="0" inputmode="numeric" oninput="onTeamFieldChange(0, 'pending', this.value)"
@@ -239,15 +239,10 @@
                             <input id="carNew17" type="number" min="0" inputmode="numeric" oninput="onTeamFieldChange(0, 'new17', this.value)"
                                 class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none focus:border-orange-500">
                         </div>
-                        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 col-span-2 sm:col-span-1">
                             <label for="carPeople" class="block text-[11px] font-semibold text-slate-500 mb-1">จำนวนคนทำงาน</label>
                             <input id="carPeople" type="number" min="0" inputmode="numeric" oninput="onTeamFieldChange(0, 'people', this.value)"
                                 class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-indigo-700 outline-none focus:border-indigo-500">
-                        </div>
-                        <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 col-span-2 sm:col-span-1">
-                            <label for="carOverride" class="block text-[11px] font-semibold text-amber-700 mb-1">ปรับแจกเอง / คน</label>
-                            <input id="carOverride" type="number" min="0" inputmode="numeric" placeholder="อัตโนมัติ" oninput="onTeamFieldChange(0, 'overridePerPerson', this.value)"
-                                class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-lg font-bold text-amber-800 placeholder:text-xs placeholder:font-normal outline-none focus:border-amber-500">
                         </div>
                     </div>
 
@@ -403,6 +398,37 @@
                 </div>
             </div>
 
+            <!-- Offer Help Summary Table -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2 bg-slate-50">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="hand-helping" class="w-4 h-4 text-emerald-600"></i>
+                            <span>สรุปการเสนอตัวช่วยทีมอื่น</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">สรุปว่าแต่ละทีมเสนอช่วยทีมใดบ้าง จำนวนกี่งาน/คน และรวมทั้งหมดกี่เคส (เชื่อมข้อมูลจากตาราง Matrix)</p>
+                    </div>
+                    <button onclick="copyMatrixSummary()"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>คัดลอกสรุปเสนอช่วย</span>
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <thead class="bg-slate-100/80 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 font-bold">ทีมที่เสนอช่วย</th>
+                                <th class="px-4 py-3 font-bold">เสนอช่วยทีม</th>
+                                <th class="px-4 py-3 font-bold text-right">จำนวนคน</th>
+                                <th class="px-4 py-3 font-bold text-right text-emerald-700">รวมทั้งหมด (เคส)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="offerSummaryTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- Cross-Team Matrix Table -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2 bg-slate-50">
@@ -436,38 +462,6 @@
                         <tfoot id="matrixTableFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
                 </table>
             </div>
-            </div>
-
-            <!-- Offer Help Summary Table -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2 bg-slate-50">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                            <i data-lucide="hand-helping" class="w-4 h-4 text-emerald-600"></i>
-                            <span>สรุปการเสนอตัวช่วยทีมอื่น</span>
-                        </h3>
-                        <p class="text-xs text-slate-500">สรุปว่าแต่ละทีมเสนอช่วยทีมใดบ้าง จำนวนกี่งาน/คน และรวมทั้งหมดกี่เคส (เชื่อมข้อมูลจากตาราง Matrix)</p>
-                    </div>
-                    <button onclick="copyMatrixSummary()"
-                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                        <span>คัดลอกสรุปเสนอช่วย</span>
-                    </button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left border-collapse">
-                        <thead class="bg-slate-100/80 text-slate-600 text-xs uppercase border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3 font-bold">ทีมที่เสนอช่วย</th>
-                                <th class="px-4 py-3 font-bold">เสนอช่วยทีม</th>
-                                <th class="px-4 py-3 font-bold text-right">จำนวน/คน</th>
-                                <th class="px-4 py-3 font-bold text-right">จำนวนคน</th>
-                                <th class="px-4 py-3 font-bold text-right text-emerald-700">รวมทั้งหมด (เคส)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="offerSummaryTableBody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
             </div>
         </section>
     </main>
@@ -961,12 +955,11 @@
 
                 const offerOutInputs = TEAMS.filter((dest) => dest.id !== idx).map((dest) => {
                     const val = toNum(state.matrix[idx][dest.id]);
-                    const totalCases = val * people;
                     return `
                         <div class="bg-white border border-rose-200/80 rounded-2xl p-3">
                             <div class="flex items-center justify-between mb-1">
                                 <label for="offerOut_${idx}_${dest.id}" class="text-[11px] font-semibold text-rose-700">ช่วย ${dest.name}</label>
-                                <span id="offerOutCases_${idx}_${dest.id}" class="text-[10px] font-bold text-rose-600">${val > 0 ? `= ${totalCases} เคส` : ""}</span>
+                                <span id="offerOutCases_${idx}_${dest.id}" class="text-[10px] font-bold text-rose-600">${val > 0 ? `= ${val} เคส` : ""}</span>
                             </div>
                             <input id="offerOut_${idx}_${dest.id}" type="number" min="0" inputmode="numeric" value="${val}"
                                 oninput="onOfferHelpChange(${idx}, ${dest.id}, this.value)"
@@ -976,14 +969,12 @@
                 }).join("");
 
                 const offerInInputs = TEAMS.filter((other) => other.id !== idx).map((other) => {
-                    const otherPeople = toNum(state.teams[other.id].people);
                     const val = toNum(state.matrix[other.id][idx]);
-                    const totalCases = val * otherPeople;
                     return `
                         <div class="bg-white border border-emerald-200/80 rounded-2xl p-3">
                             <div class="flex items-center justify-between mb-1">
                                 <label for="offerIn_${other.id}_${idx}" class="text-[11px] font-semibold text-emerald-700">${other.name} มาช่วย</label>
-                                <span id="offerInCases_${other.id}_${idx}" class="text-[10px] font-bold text-emerald-600">${val > 0 ? `= ${totalCases} เคส` : ""}</span>
+                                <span id="offerInCases_${other.id}_${idx}" class="text-[10px] font-bold text-emerald-600">${val > 0 ? `= ${val} เคส` : ""}</span>
                             </div>
                             <input id="offerIn_${other.id}_${idx}" type="number" min="0" inputmode="numeric" value="${val}"
                                 oninput="onOfferHelpChange(${other.id}, ${idx}, this.value)"
@@ -1002,7 +993,7 @@
                             <span id="otherTotalBadge_${idx}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200 shadow-sm"></span>
                         </div>
                         <div class="p-5 space-y-5">
-                            <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                                 <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pending (ก่อน 17:00)</label>
                                     <input id="team_${idx}_pending" type="number" min="0" inputmode="numeric" value="${t.pending}"
@@ -1027,17 +1018,11 @@
                                         oninput="onTeamFieldChange(${idx}, 'new17', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-slate-900 outline-none">
                                 </div>
-                                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 col-span-2 sm:col-span-1">
                                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">จำนวนคนทำงาน</label>
                                     <input id="team_${idx}_people" type="number" min="0" inputmode="numeric" value="${t.people}"
                                         oninput="onTeamFieldChange(${idx}, 'people', this.value)"
                                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-lg font-bold text-indigo-700 outline-none">
-                                </div>
-                                <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 col-span-2 sm:col-span-1">
-                                    <label class="block text-[11px] font-semibold text-amber-700 mb-1">ปรับแจกเอง / คน</label>
-                                    <input id="team_${idx}_overridePerPerson" type="number" min="0" inputmode="numeric" placeholder="อัตโนมัติ" value="${t.overridePerPerson === "" ? "" : t.overridePerPerson}"
-                                        oninput="onTeamFieldChange(${idx}, 'overridePerPerson', this.value)"
-                                        class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-lg font-bold text-amber-800 placeholder:text-xs placeholder:font-normal outline-none">
                                 </div>
                             </div>
                             <div class="border-t border-slate-100 pt-4 space-y-3">
@@ -1114,7 +1099,7 @@
                 const pendingVal = summaryRound === "before" ? toNum(t.pending) : toNum(t.pending17);
                 const newVal = summaryRound === "before" ? toNum(t.newBefore) : toNum(t.new17);
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
-                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(newVal, toNum(t.people));
+                const perPerson = calcRoundUp(newVal, toNum(t.people));
                 return `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="px-4 py-3 font-bold text-slate-900">${team.name}</td>
@@ -1285,10 +1270,9 @@
 
         function syncOfferTabValues() {
             TEAMS.forEach((fromTeam) => {
-                const people = toNum(state.teams[fromTeam.id].people);
                 TEAMS.filter((toTeam) => toTeam.id !== fromTeam.id).forEach((toTeam) => {
                     const val = toNum(state.matrix[fromTeam.id][toTeam.id]);
-                    const totalText = val > 0 ? `= ${val * people} เคส` : "";
+                    const totalText = val > 0 ? `= ${val} เคส` : "";
                     setVal(`offerOut_${fromTeam.id}_${toTeam.id}`, val);
                     setVal(`offerIn_${fromTeam.id}_${toTeam.id}`, val);
                     const outCaseEl = document.getElementById(`offerOutCases_${fromTeam.id}_${toTeam.id}`);
@@ -1307,14 +1291,12 @@
                 const people = toNum(state.teams[fromTeam.id].people);
                 TEAMS.forEach((toTeam) => {
                     if (fromTeam.id === toTeam.id) return;
-                    const perPerson = toNum(state.matrix[fromTeam.id][toTeam.id]);
-                    if (perPerson > 0) {
-                        const totalCases = perPerson * people;
+                    const totalCases = toNum(state.matrix[fromTeam.id][toTeam.id]);
+                    if (totalCases > 0) {
                         rows.push(`
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="px-4 py-3 font-bold text-slate-900">${fromTeam.name}</td>
                                 <td class="px-4 py-3 font-semibold text-indigo-700">${toTeam.name}</td>
-                                <td class="px-4 py-3 text-right font-medium">${perPerson}</td>
                                 <td class="px-4 py-3 text-right font-medium">${people}</td>
                                 <td class="px-4 py-3 text-right font-extrabold text-emerald-700">รวม ${String(totalCases).padStart(2, "0")} เคส</td>
                             </tr>
@@ -1323,7 +1305,7 @@
                 });
             });
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">ยังไม่มีรายการเสนอตัวช่วยทีมอื่นในวันนี้</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-slate-400">ยังไม่มีรายการเสนอตัวช่วยทีมอื่นในวันนี้</td></tr>`;
             } else {
                 tbody.innerHTML = rows.join("");
             }
@@ -1464,7 +1446,7 @@
                 const newVal = summaryRound === "before" ? toNum(t.newBefore) : toNum(t.new17);
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
                 const people = toNum(t.people);
-                const perPerson = t.overridePerPerson !== "" ? toNum(t.overridePerPerson) : calcRoundUp(newVal, people);
+                const perPerson = calcRoundUp(newVal, people);
                 lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รวม ${netTotal} | ${people} คน | เคสใหม่ ${perPerson}/คน`);
             });
             const text = lines.join("\n");
@@ -1488,15 +1470,13 @@
             const dateText = formatDisplayDate();
             const lines = [`สรุปเคสช่วยงานข้ามทีม (${dateText})`, "--------------------------------"];
             [0, 1, 2, 3, 4].forEach((fromIdx) => {
-                const people = toNum(state.teams[fromIdx].people);
                 const helped = [];
                 [0, 1, 2, 3, 4].forEach((toIdx) => {
                     if (fromIdx === toIdx) return;
-                    const perPerson = toNum(state.matrix[fromIdx][toIdx]);
-                    const totalCases = perPerson * people;
-                    if (perPerson > 0) {
+                    const totalCases = toNum(state.matrix[fromIdx][toIdx]);
+                    if (totalCases > 0) {
                         const padded = String(totalCases).padStart(2, "0");
-                        helped.push(`${TEAMS[toIdx].name}: รวม ${padded} เคส (${perPerson}/คน × ${people} คน)`);
+                        helped.push(`${TEAMS[toIdx].name}: รวม ${padded} เคส`);
                     }
                 });
                 if (helped.length > 0) {
