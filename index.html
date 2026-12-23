@@ -1515,8 +1515,7 @@
 
         function copySummaryTable() {
             const roundLabel = summaryRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
-            const lines = [`สรุปแจกงานประจำวัน (${formatDisplayDate()})`, `รอบ: ${roundLabel}`, "--------------------------------"];
-            [0, 1, 2, 3, 4].forEach((idx) => {
+            const teamParts = [0, 1, 2, 3, 4].map((idx) => {
                 const team = TEAMS[idx];
                 const t = state.teams[idx];
                 const pendingVal = summaryRound === "before" ? toNum(t.pending) : toNum(t.pending17);
@@ -1524,28 +1523,44 @@
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
                 const people = toNum(t.people);
                 const perPerson = calcRoundUp(newVal, people);
-                lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รวม ${netTotal} | ${people} คน | เคสใหม่ ${perPerson}/คน`);
+                return `ทีม ${team.name} มีงาน Pending ${pendingVal} เคส และ New ${newVal} เคส รวมสุทธิ ${netTotal} เคส (กำลังคน ${people} คน แจกเคสใหม่คนละ ${perPerson} เคส)`;
             });
-            copyTextToClipboard(lines.join("\n"), "คัดลอกสรุปส่งงานเรียบร้อยแล้ว");
-        }
 
-        function copyMatrixSummary() {
-            const lines = [`สรุปการช่วยงานข้ามทีม (${formatDisplayDate()})`, "--------------------------------"];
-            let count = 0;
+            const helpParts = [];
             TEAMS.forEach((fromTeam) => {
                 TEAMS.forEach((toTeam) => {
                     if (fromTeam.id === toTeam.id) return;
                     const totalCases = toNum(state.matrix[fromTeam.id][toTeam.id]);
                     if (totalCases > 0) {
-                        lines.push(`${fromTeam.name} ช่วย ${toTeam.name}: รวม ${String(totalCases).padStart(2, "0")} เคส`);
-                        count++;
+                        helpParts.push(`${fromTeam.name} ช่วย ${toTeam.name} รวม ${String(totalCases).padStart(2, "0")} เคส`);
                     }
                 });
             });
-            if (count === 0) {
-                lines.push("ยังไม่มีรายการช่วยงานข้ามทีม (รวม 00 เคส)");
+
+            let paragraph = `สรุปการจัดสรรแจกงานประจำวัน${formatDisplayDate()} รอบ${roundLabel} โดย${teamParts.join(", ")}`;
+            if (helpParts.length > 0) {
+                paragraph += ` ส่วนการช่วยงานข้ามทีมมีรายการดังนี้: ${helpParts.join(", ")} ครับ`;
+            } else {
+                paragraph += ` และยังไม่มีรายการช่วยงานข้ามทีมครับ`;
             }
-            copyTextToClipboard(lines.join("\n"), "คัดลอกสรุปการช่วยงานเรียบร้อยแล้ว");
+            copyTextToClipboard(paragraph, "คัดลอกสรุปส่งงาน (แบบย่อหน้า) เรียบร้อยแล้ว");
+        }
+
+        function copyMatrixSummary() {
+            const helpParts = [];
+            TEAMS.forEach((fromTeam) => {
+                TEAMS.forEach((toTeam) => {
+                    if (fromTeam.id === toTeam.id) return;
+                    const totalCases = toNum(state.matrix[fromTeam.id][toTeam.id]);
+                    if (totalCases > 0) {
+                        helpParts.push(`${fromTeam.name} ช่วย ${toTeam.name} รวม ${String(totalCases).padStart(2, "0")} เคส`);
+                    }
+                });
+            });
+            const paragraph = helpParts.length > 0
+                ? `สรุปการช่วยงานข้ามทีมประจำวัน${formatDisplayDate()} มีรายการดังนี้: ${helpParts.join(", ")} ครับ`
+                : `สรุปการช่วยงานข้ามทีมประจำวัน${formatDisplayDate()} ยังไม่มีรายการช่วยงานข้ามทีม (รวม 00 เคส) ครับ`;
+            copyTextToClipboard(paragraph, "คัดลอกสรุปการช่วยงาน (แบบย่อหน้า) เรียบร้อยแล้ว");
         }
 
         function openResetModal() {
@@ -1774,12 +1789,7 @@
                 return;
             }
             const roundLabel = historyRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
-            const lines = [
-                `สรุปแจกงานประจำวัน (${formatThaiDateKey(selectedHistoryDate)})`,
-                `รอบ: ${roundLabel}`,
-                "--------------------------------"
-            ];
-            [0, 1, 2, 3, 4].forEach((idx) => {
+            const teamParts = [0, 1, 2, 3, 4].map((idx) => {
                 const team = TEAMS[idx];
                 const t = parsed.teams[idx] || {};
                 const pendingVal = historyRound === "before" ? toNum(t.pending) : toNum(t.pending17);
@@ -1787,25 +1797,27 @@
                 const netTotal = pendingVal + newVal;
                 const people = toNum(t.people);
                 const perPerson = calcRoundUp(newVal, people);
-                lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รวม ${netTotal} | ${people} คน | เคสใหม่ ${perPerson}/คน`);
+                return `ทีม ${team.name} มีงาน Pending ${pendingVal} เคส และ New ${newVal} เคส รวมสุทธิ ${netTotal} เคส (กำลังคน ${people} คน แจกเคสใหม่คนละ ${perPerson} เคส)`;
             });
 
-            const offerLines = [];
+            const helpParts = [];
             TEAMS.forEach((fromTeam) => {
                 TEAMS.forEach((toTeam) => {
                     if (fromTeam.id === toTeam.id) return;
                     const totalCases = toNum(((parsed.matrix || [])[fromTeam.id] || [])[toTeam.id]);
                     if (totalCases > 0) {
-                        offerLines.push(`${fromTeam.name} ช่วย ${toTeam.name}: รวม ${String(totalCases).padStart(2, "0")} เคส`);
+                        helpParts.push(`${fromTeam.name} ช่วย ${toTeam.name} รวม ${String(totalCases).padStart(2, "0")} เคส`);
                     }
                 });
             });
-            if (offerLines.length > 0) {
-                lines.push("--------------------------------");
-                lines.push("สรุปการช่วยงานข้ามทีม:");
-                lines.push(...offerLines);
+
+            let paragraph = `สรุปการจัดสรรแจกงานประจำวันที่ ${formatThaiDateKey(selectedHistoryDate)} รอบ${roundLabel} โดย${teamParts.join(", ")}`;
+            if (helpParts.length > 0) {
+                paragraph += ` ส่วนการช่วยงานข้ามทีมมีรายการดังนี้: ${helpParts.join(", ")} ครับ`;
+            } else {
+                paragraph += ` และไม่มีรายการช่วยงานข้ามทีมครับ`;
             }
-            copyTextToClipboard(lines.join("\n"), "คัดลอกสรุปย้อนหลังเรียบร้อยแล้ว");
+            copyTextToClipboard(paragraph, "คัดลอกสรุปย้อนหลัง (แบบย่อหน้า) เรียบร้อยแล้ว");
         }
 
         // Expose functions to global window for inline HTML handlers
