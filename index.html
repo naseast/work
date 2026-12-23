@@ -578,6 +578,31 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- History Cross-Team Matrix Table -->
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-600"></i>
+                        <span>ตาราง Matrix การช่วยงานข้ามทีม</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-center border-collapse">
+                            <thead class="bg-slate-100/60 text-slate-600 text-[11px] border-b border-slate-200">
+                                <tr>
+                                    <th class="px-3 py-2 font-bold text-left whitespace-nowrap">ทีมที่ช่วย \ ช่วยทีม</th>
+                                    <th class="px-2 py-2 font-bold">Car</th>
+                                    <th class="px-2 py-2 font-bold">M</th>
+                                    <th class="px-2 py-2 font-bold">Land</th>
+                                    <th class="px-2 py-2 font-bold">T4</th>
+                                    <th class="px-2 py-2 font-bold">T3</th>
+                                    <th class="px-3 py-2 font-bold text-rose-600 whitespace-nowrap">รวมช่วยออก</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyMatrixBody" class="divide-y divide-slate-100"></tbody>
+                            <tfoot id="historyMatrixFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1648,6 +1673,8 @@
         function renderHistoryView() {
             const sumBody = document.getElementById("historySummaryBody");
             const offBody = document.getElementById("historyOfferBody");
+            const matBody = document.getElementById("historyMatrixBody");
+            const matFoot = document.getElementById("historyMatrixFoot");
             if (!sumBody || !offBody) return;
 
             const logItem = cachedLogs[selectedHistoryDate];
@@ -1655,6 +1682,8 @@
             if (!parsed) {
                 sumBody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-400">ไม่มีข้อมูลสำหรับวันที่เลือก</td></tr>`;
                 offBody.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-center text-xs text-slate-400">ไม่มีรายการเสนอช่วย</td></tr>`;
+                if (matBody) matBody.innerHTML = `<tr><td colspan="7" class="px-4 py-4 text-center text-xs text-slate-400">ไม่มีข้อมูล Matrix</td></tr>`;
+                if (matFoot) matFoot.innerHTML = "";
                 return;
             }
 
@@ -1699,14 +1728,57 @@
             offBody.innerHTML = offerRows.length > 0
                 ? offerRows.join("")
                 : `<tr><td colspan="4" class="px-4 py-4 text-center text-xs text-slate-400">ไม่มีรายการเสนอตัวช่วยทีมอื่นในวันนี้</td></tr>`;
+
+            // Render History Matrix Table
+            if (matBody && matFoot) {
+                const visibleIds = [0, 1, 2, 3, 4];
+                const colTotals = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+                let grandTotal = 0;
+
+                matBody.innerHTML = visibleIds.map((fromIdx) => {
+                    let rowTotal = 0;
+                    const cells = visibleIds.map((toIdx) => {
+                        if (fromIdx === toIdx) {
+                            return `<td class="px-2 py-2 bg-slate-100/70 text-slate-300 font-semibold">—</td>`;
+                        }
+                        const val = toNum(((parsed.matrix || [])[fromIdx] || [])[toIdx]);
+                        rowTotal += val;
+                        colTotals[toIdx] += val;
+                        grandTotal += val;
+                        return `<td class="px-2 py-2 font-bold ${val > 0 ? 'text-indigo-700 bg-indigo-50/40' : 'text-slate-400'}">${val}</td>`;
+                    }).join("");
+                    return `
+                        <tr class="hover:bg-slate-50/60 transition">
+                            <td class="px-3 py-2 text-left font-bold text-slate-900 whitespace-nowrap">${TEAMS[fromIdx].name}</td>
+                            ${cells}
+                            <td class="px-3 py-2 font-bold text-rose-600">${rowTotal}</td>
+                        </tr>
+                    `;
+                }).join("");
+
+                matFoot.innerHTML = `
+                    <tr>
+                        <td class="px-3 py-2.5 text-left text-emerald-700 whitespace-nowrap">รวมรับเข้า</td>
+                        ${visibleIds.map((id) => `<td class="px-2 py-2.5 text-emerald-700">${colTotals[id]}</td>`).join("")}
+                        <td class="px-3 py-2.5 text-slate-900">${grandTotal}</td>
+                    </tr>
+                `;
+            }
         }
 
         function copyHistorySummary() {
             const logItem = cachedLogs[selectedHistoryDate];
             const parsed = deserializeRemote(logItem);
-            if (!parsed) return showToast("ไม่มีข้อมูลให้คัดลอก");
+            if (!parsed) {
+                showToast("ไม่มีข้อมูลสำหรับคัดลอก");
+                return;
+            }
             const roundLabel = historyRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
-            const lines = [`สรุปแจกงานประจำวัน (${formatThaiDateKey(selectedHistoryDate)})`, `รอบ: ${roundLabel}`, "--------------------------------"];
+            const lines = [
+                `สรุปแจกงานประจำวัน (${formatThaiDateKey(selectedHistoryDate)})`,
+                `รอบ: ${roundLabel}`,
+                "--------------------------------"
+            ];
             [0, 1, 2, 3, 4].forEach((idx) => {
                 const team = TEAMS[idx];
                 const t = parsed.teams[idx] || {};
@@ -1717,20 +1789,23 @@
                 const perPerson = calcRoundUp(newVal, people);
                 lines.push(`${team.name}: Pending ${pendingVal} | New ${newVal} | รวม ${netTotal} | ${people} คน | เคสใหม่ ${perPerson}/คน`);
             });
-            const textarea = document.createElement("textarea");
-            textarea.value = lines.join("\n");
-            textarea.style.position = "fixed";
-            textarea.style.opacity = "0";
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand("copy");
-                showToast("คัดลอกสรุปย้อนหลังเรียบร้อยแล้ว");
-            } catch (e) {
-                showToast("คัดลอกไม่สำเร็จ กรุณาลองใหม่");
-            } finally {
-                document.body.removeChild(textarea);
+
+            const offerLines = [];
+            TEAMS.forEach((fromTeam) => {
+                TEAMS.forEach((toTeam) => {
+                    if (fromTeam.id === toTeam.id) return;
+                    const totalCases = toNum(((parsed.matrix || [])[fromTeam.id] || [])[toTeam.id]);
+                    if (totalCases > 0) {
+                        offerLines.push(`${fromTeam.name} ช่วย ${toTeam.name}: รวม ${String(totalCases).padStart(2, "0")} เคส`);
+                    }
+                });
+            });
+            if (offerLines.length > 0) {
+                lines.push("--------------------------------");
+                lines.push("สรุปการช่วยงานข้ามทีม:");
+                lines.push(...offerLines);
             }
+            copyTextToClipboard(lines.join("\n"), "คัดลอกสรุปย้อนหลังเรียบร้อยแล้ว");
         }
 
         // Expose functions to global window for inline HTML handlers
