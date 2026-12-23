@@ -196,6 +196,11 @@
                     <i data-lucide="table" class="w-4 h-4"></i>
                     <span>สรุป</span>
                 </button>
+                <button id="tabBtn6" onclick="switchTab(6)"
+                    class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap flex items-center gap-1.5">
+                    <i data-lucide="hand-helping" class="w-4 h-4"></i>
+                    <span>เสนอช่วย</span>
+                </button>
             </div>
         </div>
     </header>
@@ -379,8 +384,58 @@
                         </thead>
                         <tbody id="matrixTableBody" class="divide-y divide-slate-100"></tbody>
                         <tfoot id="matrixTableFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
+                </table>
+            </div>
+            </div>
+
+            <!-- Offer Help Summary Table -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2 bg-slate-50">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="hand-helping" class="w-4 h-4 text-emerald-600"></i>
+                            <span>สรุปการเสนอตัวช่วยทีมอื่น</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">สรุปว่าแต่ละทีมเสนอช่วยทีมใดบ้าง จำนวนกี่งาน/คน และรวมทั้งหมดกี่เคส (เชื่อมข้อมูลจากตาราง Matrix)</p>
+                    </div>
+                    <button onclick="copyMatrixSummary()"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>คัดลอกสรุปเสนอช่วย</span>
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <thead class="bg-slate-100/80 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 font-bold">ทีมที่เสนอช่วย</th>
+                                <th class="px-4 py-3 font-bold">เสนอช่วยทีม</th>
+                                <th class="px-4 py-3 font-bold text-right">จำนวน/คน</th>
+                                <th class="px-4 py-3 font-bold text-right">จำนวนคน</th>
+                                <th class="px-4 py-3 font-bold text-right text-emerald-700">รวมทั้งหมด (เคส)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="offerSummaryTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
+            </div>
+        </section>
+
+        <!-- Panel 6: เสนอช่วยทีมอื่น (Offer Help Tab) -->
+        <section id="tabPanel6" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-50/80 px-5 py-4 border-b border-emerald-100 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                            <i data-lucide="hand-helping" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">เสนอตัวช่วยทีมอื่น (ทุกทีม)</h2>
+                            <p class="text-xs text-slate-500">กรอกจำนวนงาน/คน ที่แต่ละทีมเสนอช่วยทีมอื่น — ข้อมูลจะซิงค์กับตาราง Matrix และหน้าสรุปอัตโนมัติ</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="offerHelpContainer" class="p-5 grid grid-cols-1 gap-4"></div>
             </div>
         </section>
     </main>
@@ -792,6 +847,10 @@
                             if (currentTab === 5) {
                                 renderSummaryTable();
                                 syncMatrixValues();
+                                renderOfferSummaryTable();
+                            }
+                            if (currentTab === 6) {
+                                syncOfferTabValues();
                             }
                             isApplyingRemote = false;
                         }
@@ -814,7 +873,7 @@
         // UI Rendering
         function switchTab(tabNum) {
             currentTab = tabNum;
-            for (let i = 0; i <= 5; i++) {
+            for (let i = 0; i <= 6; i++) {
                 const panel = document.getElementById(`tabPanel${i}`);
                 if (panel) panel.classList.toggle("hidden", i !== tabNum);
                 const btn = document.getElementById(`tabBtn${i}`);
@@ -829,6 +888,10 @@
             if (tabNum === 5) {
                 renderSummaryTable();
                 renderMatrixTable();
+                renderOfferSummaryTable();
+            }
+            if (tabNum === 6) {
+                renderOfferTab();
             }
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
@@ -1090,6 +1153,121 @@
             updateMatrixTotals();
         }
 
+        function renderOfferTab() {
+            const container = document.getElementById("offerHelpContainer");
+            if (!container) return;
+            container.innerHTML = TEAMS.map((team) => {
+                const people = toNum(state.teams[team.id].people);
+
+                // กล่องบน: A เสนอช่วยทีมอื่น (fromTeam = team.id, toTeam = other)
+                const offerOutInputs = TEAMS.filter((other) => other.id !== team.id).map((other) => {
+                    const val = toNum(state.matrix[team.id][other.id]);
+                    const totalCases = val * people;
+                    return `
+                        <div class="bg-white border border-rose-200/80 rounded-2xl p-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="offerOut_${team.id}_${other.id}" class="text-[11px] font-semibold text-rose-700">ช่วย ${other.name}</label>
+                                <span id="offerOutCases_${team.id}_${other.id}" class="text-[10px] font-bold text-rose-600">${val > 0 ? `= ${totalCases} เคส` : ""}</span>
+                            </div>
+                            <input id="offerOut_${team.id}_${other.id}" type="number" min="0" inputmode="numeric" value="${val}"
+                                oninput="onOfferHelpChange(${team.id}, ${other.id}, this.value)"
+                                class="w-full bg-rose-50/40 border border-rose-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 outline-none focus:border-rose-500">
+                        </div>
+                    `;
+                }).join("");
+
+                // กล่องล่าง: ทีมอื่นมาช่วย A (fromTeam = other, toTeam = team.id)
+                const offerInInputs = TEAMS.filter((other) => other.id !== team.id).map((other) => {
+                    const otherPeople = toNum(state.teams[other.id].people);
+                    const val = toNum(state.matrix[other.id][team.id]);
+                    const totalCases = val * otherPeople;
+                    return `
+                        <div class="bg-white border border-emerald-200/80 rounded-2xl p-3">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="offerIn_${other.id}_${team.id}" class="text-[11px] font-semibold text-emerald-700">${other.name} มาช่วย</label>
+                                <span id="offerInCases_${other.id}_${team.id}" class="text-[10px] font-bold text-emerald-600">${val > 0 ? `= ${totalCases} เคส` : ""}</span>
+                            </div>
+                            <input id="offerIn_${other.id}_${team.id}" type="number" min="0" inputmode="numeric" value="${val}"
+                                oninput="onOfferHelpChange(${other.id}, ${team.id}, this.value)"
+                                class="w-full bg-emerald-50/40 border border-emerald-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 outline-none focus:border-emerald-500">
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="border border-slate-200 rounded-3xl p-4 sm:p-5 bg-white shadow-sm space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-100">
+                            <h3 class="text-base font-bold text-slate-900">ทีม ${team.name}</h3>
+                            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">กำลังคน: ${people} คน</span>
+                        </div>
+                        <!-- กล่องบน: A เสนอช่วยทีมอื่น -->
+                        <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-600"></i>
+                                <span>${team.name} เสนอช่วยทีมอื่น</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${offerOutInputs}</div>
+                        </div>
+                        <!-- กล่องล่าง: ทีมอื่นมาช่วย A -->
+                        <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
+                                <span>ทีมอื่นมาช่วย ${team.name}</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${offerInInputs}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+
+        function syncOfferTabValues() {
+            TEAMS.forEach((fromTeam) => {
+                const people = toNum(state.teams[fromTeam.id].people);
+                TEAMS.filter((toTeam) => toTeam.id !== fromTeam.id).forEach((toTeam) => {
+                    const val = toNum(state.matrix[fromTeam.id][toTeam.id]);
+                    const totalText = val > 0 ? `= ${val * people} เคส` : "";
+                    setVal(`offerOut_${fromTeam.id}_${toTeam.id}`, val);
+                    setVal(`offerIn_${fromTeam.id}_${toTeam.id}`, val);
+                    const outCaseEl = document.getElementById(`offerOutCases_${fromTeam.id}_${toTeam.id}`);
+                    if (outCaseEl) outCaseEl.textContent = totalText;
+                    const inCaseEl = document.getElementById(`offerInCases_${fromTeam.id}_${toTeam.id}`);
+                    if (inCaseEl) inCaseEl.textContent = totalText;
+                });
+            });
+        }
+
+        function renderOfferSummaryTable() {
+            const tbody = document.getElementById("offerSummaryTableBody");
+            if (!tbody) return;
+            const rows = [];
+            TEAMS.forEach((fromTeam) => {
+                const people = toNum(state.teams[fromTeam.id].people);
+                TEAMS.forEach((toTeam) => {
+                    if (fromTeam.id === toTeam.id) return;
+                    const perPerson = toNum(state.matrix[fromTeam.id][toTeam.id]);
+                    if (perPerson > 0) {
+                        const totalCases = perPerson * people;
+                        rows.push(`
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="px-4 py-3 font-bold text-slate-900">${fromTeam.name}</td>
+                                <td class="px-4 py-3 font-semibold text-indigo-700">${toTeam.name}</td>
+                                <td class="px-4 py-3 text-right font-medium">${perPerson}</td>
+                                <td class="px-4 py-3 text-right font-medium">${people}</td>
+                                <td class="px-4 py-3 text-right font-extrabold text-emerald-700">รวม ${String(totalCases).padStart(2, "0")} เคส</td>
+                            </tr>
+                        `);
+                    }
+                });
+            });
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">ยังไม่มีรายการเสนอตัวช่วยทีมอื่นในวันนี้</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.join("");
+            }
+        }
+
         // Input Handlers
         function onTeamFieldChange(idx, field, value) {
             if (field === "overridePerPerson") {
@@ -1100,7 +1278,10 @@
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
-            if (currentTab === 5) renderSummaryTable();
+            if (currentTab === 5) {
+                renderSummaryTable();
+                renderOfferSummaryTable();
+            }
         }
 
         function onCarHelpChange(helperIdx, value) {
@@ -1108,12 +1289,15 @@
             state.matrix[helperIdx][0] = num;
             const otherEl = document.getElementById(`otherHelp_${helperIdx}_0`);
             if (otherEl) otherEl.value = num;
+            const offerEl = document.getElementById(`offer_${helperIdx}_0`);
+            if (offerEl) offerEl.value = num;
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
             if (currentTab === 5) {
                 renderSummaryTable();
                 renderMatrixTable();
+                renderOfferSummaryTable();
             }
         }
 
@@ -1124,12 +1308,35 @@
                 const carEl = document.getElementById(`carHelpFrom${fromIdx}`);
                 if (carEl) carEl.value = num;
             }
+            const offerEl = document.getElementById(`offer_${fromIdx}_${toIdx}`);
+            if (offerEl) offerEl.value = num;
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
             if (currentTab === 5) {
                 renderSummaryTable();
                 renderMatrixTable();
+                renderOfferSummaryTable();
+            }
+        }
+
+        function onOfferHelpChange(fromIdx, toIdx, value) {
+            const num = toNum(value);
+            state.matrix[fromIdx][toIdx] = num;
+            if (toIdx === 0) {
+                const carEl = document.getElementById(`carHelpFrom${fromIdx}`);
+                if (carEl) carEl.value = num;
+            }
+            const otherEl = document.getElementById(`otherHelp_${fromIdx}_${toIdx}`);
+            if (otherEl) otherEl.value = num;
+            syncOfferTabValues();
+            saveState();
+            updateCarSummaryBar();
+            updateOtherRowTotals();
+            if (currentTab === 5) {
+                renderSummaryTable();
+                renderMatrixTable();
+                renderOfferSummaryTable();
             }
         }
 
@@ -1142,11 +1349,14 @@
             }
             const otherEl = document.getElementById(`otherHelp_${fromIdx}_${toIdx}`);
             if (otherEl) otherEl.value = num;
+            const offerEl = document.getElementById(`offer_${fromIdx}_${toIdx}`);
+            if (offerEl) offerEl.value = num;
             saveState();
             updateCarSummaryBar();
             updateOtherRowTotals();
             renderSummaryTable();
             updateMatrixTotals();
+            renderOfferSummaryTable();
         }
 
         // Reset Handlers
@@ -1170,6 +1380,10 @@
             if (currentTab === 5) {
                 renderSummaryTable();
                 renderMatrixTable();
+                renderOfferSummaryTable();
+            }
+            if (currentTab === 6) {
+                renderOfferTab();
             }
             if (!silent) showToast("รีเซ็ตยอดวันนี้เรียบร้อยแล้ว");
         }
@@ -1257,6 +1471,7 @@
         window.onTeamFieldChange = onTeamFieldChange;
         window.onCarHelpChange = onCarHelpChange;
         window.onOtherHelpChange = onOtherHelpChange;
+        window.onOfferHelpChange = onOfferHelpChange;
         window.onMatrixCellChange = onMatrixCellChange;
         window.copySummaryTable = copySummaryTable;
         window.copyMatrixSummary = copyMatrixSummary;
