@@ -1815,11 +1815,22 @@
                 isRemoteUpdating = true;
                 let hasChanges = false;
                 snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    if (data && data.teams) {
-                        dailyLogs[docSnap.id] = ensureStateShape(data);
-                        hasChanges = true;
+                    let data = docSnap.data();
+                    if (!data) return;
+
+                    // Support legacy/wrapped Firestore document shapes
+                    if (typeof data.state === "string") {
+                        try { data = JSON.parse(data.state); } catch (e) {}
+                    } else if (data.state && typeof data.state === "object") {
+                        data = data.state;
+                    } else if (typeof data.data === "string") {
+                        try { data = JSON.parse(data.data); } catch (e) {}
+                    } else if (data.data && typeof data.data === "object") {
+                        data = data.data;
                     }
+
+                    dailyLogs[docSnap.id] = ensureStateShape(data);
+                    hasChanges = true;
                 });
                 const today = getTodayKey();
                 if (dailyLogs[today]) {
