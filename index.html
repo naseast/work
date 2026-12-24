@@ -291,6 +291,13 @@
                         <span class="hidden sm:inline">ประวัติย้อนหลัง</span>
                     </button>
 
+                    <!-- Admin Panel Button (Visible ONLY for admin / admin01) -->
+                    <button id="adminPanelBtn" onclick="openAdminModal()" title="จัดการระบบ (Admin)"
+                        class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold transition-colors">
+                        <i data-lucide="shield" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">จัดการระบบ</span>
+                    </button>
+
                     <button onclick="openResetModal()" title="รีเซ็ตยอดประจำวัน"
                         class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-medium transition-colors">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -330,6 +337,14 @@
             </div>
         </div>
     </header>
+
+    <!-- System Announcement Banner (Controlled by Admin) -->
+    <div id="announcementBanner" class="hidden max-w-6xl mx-auto px-4 sm:px-6 mt-4">
+        <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs sm:text-sm font-medium">
+            <i data-lucide="megaphone" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+            <span id="announcementText" class="flex-1"></span>
+        </div>
+    </div>
 
     <!-- Main Content -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6">
@@ -539,6 +554,90 @@
         </div>
     </div>
 
+    <!-- Admin Management Modal (Only accessible by admin / admin01) -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">แผงควบคุมผู้ดูแลระบบ (Admin Panel)</h3>
+                        <p class="text-xs text-slate-500">จัดการผู้ใช้งาน เตะออกจากระบบ รีเซ็ตรหัสผ่าน และดูประวัติการทำงานทั้งหมด</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Admin Sub-Tabs -->
+            <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200">
+                    <button id="adminTabUsers" onclick="switchAdminTab('users')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white">
+                        รายชื่อผู้ใช้
+                    </button>
+                    <button id="adminTabLogs" onclick="switchAdminTab('logs')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500">
+                        ประวัติการทำงาน
+                    </button>
+                    <button id="adminTabAnnounce" onclick="switchAdminTab('announce')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500">
+                        ประกาศระบบ
+                    </button>
+                </div>
+                <div class="text-xs font-medium text-slate-500" id="adminSummaryCount">ผู้ใช้งานทั้งหมด 0 คน</div>
+            </div>
+
+            <!-- Admin Body -->
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- Users Tab -->
+                <div id="adminPaneUsers" class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <th class="px-4 py-3">ผู้ใช้งาน</th>
+                                <th class="px-3 py-3">อีเมล</th>
+                                <th class="px-3 py-3 text-center">สถานะ</th>
+                                <th class="px-3 py-3">ใช้งานล่าสุด</th>
+                                <th class="px-4 py-3 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <!-- Logs Tab -->
+                <div id="adminPaneLogs" class="hidden space-y-2">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-600">บันทึกล่าสุด 100 รายการ</span>
+                        <button onclick="clearAdminLogs()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-medium">
+                            ล้างประวัติ
+                        </button>
+                    </div>
+                    <div id="adminLogsList" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Announcement Tab -->
+                <div id="adminPaneAnnounce" class="hidden space-y-4 max-w-xl">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">ข้อความประกาศแสดงบนแถบด้านบนของทุกคน</label>
+                        <input id="adminAnnounceInput" type="text" placeholder="เช่น วันนี้ปิดยอดก่อนเวลา 16:45 น."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="saveAdminAnnouncement()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">
+                            บันทึกและประกาศ
+                        </button>
+                        <button onclick="clearAdminAnnouncement()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">
+                            ลบประกาศ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     </div> <!-- End of appShell -->
 
     <script>
@@ -568,6 +667,18 @@
         let historyEditDraft = null;
         let dailyLogs = {};
         let appState = createEmptyDayState();
+
+        // Admin state
+        const ADMIN_USERNAMES = ["admin", "admin01"];
+        let activeAdminTab = "users";
+        let adminUsersList = [];
+        let adminActivityLogs = [];
+
+        function isAdminUser(name) {
+            if (!name) return false;
+            const clean = String(name).trim().toLowerCase().replace("@dailywork.local", "");
+            return ADMIN_USERNAMES.includes(clean);
+        }
 
         // ==========================================
         // 2. Date & Math Helpers
@@ -853,6 +964,21 @@
             document.getElementById("appShell").classList.remove("hidden");
             document.getElementById("authForm").reset();
             showAuthError("");
+
+            // Show or hide Admin button strictly based on username
+            const adminBtn = document.getElementById("adminPanelBtn");
+            if (adminBtn) {
+                if (isAdminUser(username)) {
+                    adminBtn.classList.remove("hidden");
+                } else {
+                    adminBtn.classList.add("hidden");
+                    const adminModal = document.getElementById("adminModal");
+                    if (adminModal) {
+                        adminModal.classList.add("hidden");
+                        adminModal.classList.remove("flex");
+                    }
+                }
+            }
             lucide.createIcons();
         }
 
@@ -861,6 +987,8 @@
             try {
                 localStorage.removeItem(STORAGE_KEY_SESSION);
             } catch (e) {}
+            const adminBtn = document.getElementById("adminPanelBtn");
+            if (adminBtn) adminBtn.classList.add("hidden");
             document.getElementById("appShell").classList.add("hidden");
             document.getElementById("authScreen").classList.remove("hidden");
             switchAuthMode("login");
@@ -883,207 +1011,235 @@
         }
 
         // ==========================================
-        // 5. Render Team Panels (Tabs 0-4)
+        // 5. Team Panels & Tab Switching
         // ==========================================
         function buildTeamPanels() {
             const container = document.getElementById("teamPanelsContainer");
+            if (!container) return;
+
             container.innerHTML = TEAMS.map((team, idx) => {
-                const others = TEAMS.filter(t => t.id !== team.id);
+                const otherTeams = TEAMS.filter(t => t.id !== team.id);
+                const offerCards = otherTeams.map(ot => `
+                    <div class="inner-card bg-white/80 rounded-2xl p-3 border border-rose-200/70">
+                        <label class="block text-[11px] font-semibold text-rose-600 mb-1.5">ช่วย ${ot.name}</label>
+                        <input id="offer_${team.id}_${ot.id}" type="number" min="0" value="0"
+                            oninput="onOfferInput('${team.id}', '${ot.id}', this.value)"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+                    </div>
+                `).join("");
+
+                const helpCards = otherTeams.map(ot => `
+                    <div class="inner-card bg-white/80 rounded-2xl p-3 border border-emerald-200/70">
+                        <label class="block text-[11px] font-semibold text-emerald-600 mb-1.5">${ot.name} มาช่วย</label>
+                        <input id="help_${ot.id}_${team.id}" type="number" min="0" value="0"
+                            oninput="onHelpInput('${ot.id}', '${team.id}', this.value)"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                    </div>
+                `).join("");
+
                 return `
                 <div id="tabPanel${idx}" class="hidden">
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <!-- Team Header -->
-                        <div class="p-5 sm:p-6 border-b ${team.headerClass} flex flex-wrap items-center justify-between gap-3">
+                        <div class="px-5 sm:px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${team.headerClass}">
                             <div class="flex items-center gap-3">
-                                <span class="w-3.5 h-3.5 rounded-full ${team.dot}"></span>
+                                <span class="w-3 h-3 rounded-full ${team.dot}"></span>
                                 <div>
                                     <h2 class="text-base sm:text-lg font-bold text-slate-900">ทีม ${team.name}</h2>
                                     <p class="text-xs text-slate-500">กรอกยอดงาน จำนวนคน และยอดช่วยงานข้ามทีม</p>
                                 </div>
                             </div>
-                            <div id="badgeTotal_${team.id}" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold">
+                            <div id="badge_total_${team.id}" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold">
                                 ก่อน 17:00: 0 | หลัง 17:00: 0
                             </div>
                         </div>
 
                         <div class="p-5 sm:p-6 space-y-6">
-                            <!-- 5 Main Inputs -->
-                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                    <label class="block text-xs font-medium text-slate-600 mb-2">Pending (ก่อน 17:00)</label>
-                                    <input type="number" min="0" id="inp_${team.id}_pendingBefore"
-                                        oninput="onTeamFieldChange('${team.id}', 'pendingBefore', this.value)"
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                            <!-- Work Counts -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">Pending (ก่อน 17:00)</label>
+                                    <input id="inp_${team.id}_pendingBefore" type="number" min="0" value="0"
+                                        oninput="onTeamInput('${team.id}', 'pendingBefore', this.value)"
+                                        class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                    <label class="block text-xs font-medium text-slate-600 mb-2">New (ก่อน 17:00)</label>
-                                    <input type="number" min="0" id="inp_${team.id}_newBefore"
-                                        oninput="onTeamFieldChange('${team.id}', 'newBefore', this.value)"
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">New (ก่อน 17:00)</label>
+                                    <input id="inp_${team.id}_newBefore" type="number" min="0" value="0"
+                                        oninput="onTeamInput('${team.id}', 'newBefore', this.value)"
+                                        class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                    <label class="block text-xs font-medium text-slate-600 mb-2">Pending (หลัง 17:00)</label>
-                                    <input type="number" min="0" id="inp_${team.id}_pendingAfter"
-                                        oninput="onTeamFieldChange('${team.id}', 'pendingAfter', this.value)"
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">Pending (หลัง 17:00)</label>
+                                    <input id="inp_${team.id}_pendingAfter" type="number" min="0" value="0"
+                                        oninput="onTeamInput('${team.id}', 'pendingAfter', this.value)"
+                                        class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                    <label class="block text-xs font-medium text-slate-600 mb-2">New (หลัง 17:00)</label>
-                                    <input type="number" min="0" id="inp_${team.id}_newAfter"
-                                        oninput="onTeamFieldChange('${team.id}', 'newAfter', this.value)"
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">New (หลัง 17:00)</label>
+                                    <input id="inp_${team.id}_newAfter" type="number" min="0" value="0"
+                                        oninput="onTeamInput('${team.id}', 'newAfter', this.value)"
+                                        class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                                 </div>
-                                <div class="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                    <label class="block text-xs font-medium text-slate-600 mb-2">จำนวนคนทำงาน</label>
-                                    <input type="number" min="0" id="inp_${team.id}_people"
-                                        oninput="onTeamFieldChange('${team.id}', 'people', this.value)"
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 col-span-2 sm:col-span-1">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">จำนวนคนทำงาน</label>
+                                    <input id="inp_${team.id}_people" type="number" min="0" value="${team.defaultPeople}"
+                                        oninput="onTeamInput('${team.id}', 'people', this.value)"
+                                        class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                                 </div>
                             </div>
 
                             <hr class="border-slate-200/80" />
 
-                            <!-- Red Box: [Team] เสนอช่วยทีมอื่น (offerMatrix) -->
-                            <div class="box-offer-red p-4 sm:p-5 rounded-2xl bg-rose-50/60 border border-rose-200/80">
-                                <div class="flex items-center gap-2 text-rose-700 font-semibold text-sm mb-3.5">
+                            <!-- Red Box: Offer Help to Other Teams -->
+                            <div class="box-offer-red rounded-2xl bg-rose-50/60 border border-rose-200/80 p-4 sm:p-5">
+                                <div class="flex items-center gap-2 mb-3 text-rose-600 font-bold text-xs sm:text-sm">
                                     <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                                     <span>${team.name} เสนอช่วยทีมอื่น</span>
-                                    <span class="text-xs font-normal text-rose-500">(เชื่อมตารางสรุปการเสนอตัวช่วยทีมอื่น)</span>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    ${others.map(other => `
-                                        <div class="inner-card p-3 rounded-2xl bg-white border border-rose-200/70">
-                                            <div class="flex items-center justify-between mb-1.5">
-                                                <label class="text-xs font-semibold text-rose-700">ช่วย ${other.name}</label>
-                                                <span id="badgeOffer_${team.id}_${other.id}" class="text-[11px] font-semibold text-rose-600"></span>
-                                            </div>
-                                            <input type="number" min="0" id="inpOffer_${team.id}_${other.id}"
-                                                oninput="onOfferHelpChange('${team.id}', '${other.id}', this.value)"
-                                                class="w-full px-3 py-2 rounded-xl bg-white border border-rose-200 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
-                                        </div>
-                                    `).join("")}
+                                    ${offerCards}
                                 </div>
                             </div>
 
-                            <!-- Green Box: ทีมอื่นมาช่วย [Team] (matrix) -->
-                            <div class="box-help-green p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80">
-                                <div class="flex items-center gap-2 text-emerald-700 font-semibold text-sm mb-3.5">
+                            <!-- Green Box: Receive Help from Other Teams -->
+                            <div class="box-help-green rounded-2xl bg-emerald-50/60 border border-emerald-200/80 p-4 sm:p-5">
+                                <div class="flex items-center gap-2 mb-3 text-emerald-600 font-bold text-xs sm:text-sm">
                                     <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
                                     <span>ทีมอื่นมาช่วย ${team.name}</span>
-                                    <span class="text-xs font-normal text-emerald-600">(เชื่อมตาราง Matrix การช่วยงานข้ามทีม)</span>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    ${others.map(other => `
-                                        <div class="inner-card p-3 rounded-2xl bg-white border border-emerald-200/70">
-                                            <div class="flex items-center justify-between mb-1.5">
-                                                <label class="text-xs font-semibold text-emerald-700">${other.name} มาช่วย</label>
-                                                <span id="badgeHelp_${other.id}_${team.id}" class="text-[11px] font-semibold text-emerald-600"></span>
-                                            </div>
-                                            <input type="number" min="0" id="inpHelp_${other.id}_${team.id}"
-                                                oninput="onReceiveHelpChange('${other.id}', '${team.id}', this.value)"
-                                                class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-200 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-                                        </div>
-                                    `).join("")}
+                                    ${helpCards}
                                 </div>
                             </div>
-
                         </div>
                     </div>
-                </div>
-                `;
+                </div>`;
             }).join("");
         }
 
         function syncAllTeamInputs() {
             TEAMS.forEach(team => {
-                const t = appState.teams[team.id];
-                const fields = ["pendingBefore", "newBefore", "pendingAfter", "newAfter", "people"];
-                fields.forEach(f => {
-                    const el = document.getElementById(`inp_${team.id}_${f}`);
-                    if (el && document.activeElement !== el) el.value = toNum(t[f]);
+                const t = appState.teams[team.id] || {};
+                ["pendingBefore", "newBefore", "pendingAfter", "newAfter", "people"].forEach(field => {
+                    const el = document.getElementById(`inp_${team.id}_${field}`);
+                    if (el && document.activeElement !== el) {
+                        el.value = toNum(t[field]);
+                    }
                 });
-
-                const totBefore = toNum(t.pendingBefore) + toNum(t.newBefore);
-                const totAfter = toNum(t.pendingAfter) + toNum(t.newAfter);
-                const badge = document.getElementById(`badgeTotal_${team.id}`);
-                if (badge) badge.textContent = `ก่อน 17:00: ${totBefore} | หลัง 17:00: ${totAfter}`;
+                updateTeamBadge(team.id);
 
                 TEAMS.forEach(other => {
                     if (team.id === other.id) return;
-                    // Offer (Red)
-                    const offerVal = toNum(appState.offerMatrix?.[team.id]?.[other.id]);
-                    const offerInp = document.getElementById(`inpOffer_${team.id}_${other.id}`);
-                    if (offerInp && document.activeElement !== offerInp) offerInp.value = offerVal;
-                    const offerBadge = document.getElementById(`badgeOffer_${team.id}_${other.id}`);
-                    if (offerBadge) offerBadge.textContent = offerVal > 0 ? `= ${offerVal} เคส` : "";
-
-                    // Receive Help (Green)
-                    const helpVal = toNum(appState.matrix?.[other.id]?.[team.id]);
-                    const helpInp = document.getElementById(`inpHelp_${other.id}_${team.id}`);
-                    if (helpInp && document.activeElement !== helpInp) helpInp.value = helpVal;
-                    const helpBadge = document.getElementById(`badgeHelp_${other.id}_${team.id}`);
-                    if (helpBadge) helpBadge.textContent = helpVal > 0 ? `= ${helpVal} เคส` : "";
+                    const offerEl = document.getElementById(`offer_${team.id}_${other.id}`);
+                    if (offerEl && document.activeElement !== offerEl) {
+                        offerEl.value = toNum(appState.offerMatrix?.[team.id]?.[other.id]);
+                    }
+                    const helpEl = document.getElementById(`help_${other.id}_${team.id}`);
+                    if (helpEl && document.activeElement !== helpEl) {
+                        helpEl.value = toNum(appState.matrix?.[other.id]?.[team.id]);
+                    }
                 });
             });
         }
 
-        // ==========================================
-        // 6. Input Event Handlers
-        // ==========================================
-        function onTeamFieldChange(teamId, field, value) {
-            appState.teams[teamId][field] = toNum(value);
-            saveAllData();
-            syncAllTeamInputs();
-            renderSummaryTab();
+        function updateTeamBadge(teamId) {
+            const t = appState.teams[teamId] || {};
+            const beforeTotal = toNum(t.pendingBefore) + toNum(t.newBefore);
+            const afterTotal = toNum(t.pendingAfter) + toNum(t.newAfter);
+            const badge = document.getElementById(`badge_total_${teamId}`);
+            if (badge) {
+                badge.textContent = `ก่อน 17:00: ${beforeTotal} | หลัง 17:00: ${afterTotal}`;
+            }
         }
 
-        function onOfferHelpChange(fromId, toId, value) {
+        function onTeamInput(teamId, field, value) {
+            if (!appState.teams[teamId]) return;
+            appState.teams[teamId][field] = toNum(value);
+            updateTeamBadge(teamId);
+            saveAllData();
+            if (window.pushDayToCloud) window.pushDayToCloud(getTodayKey(), appState);
+            if (activeTab === 5) renderAllSummary();
+        }
+
+        function onOfferInput(fromId, toId, value) {
+            if (!appState.offerMatrix[fromId]) appState.offerMatrix[fromId] = {};
             appState.offerMatrix[fromId][toId] = toNum(value);
             saveAllData();
-            syncAllTeamInputs();
-            renderOfferSummaryTable();
+            if (window.pushDayToCloud) window.pushDayToCloud(getTodayKey(), appState);
+            if (activeTab === 5) renderOfferSummary();
         }
 
-        function onReceiveHelpChange(fromId, toId, value) {
+        function onHelpInput(fromId, toId, value) {
+            if (!appState.matrix[fromId]) appState.matrix[fromId] = {};
             appState.matrix[fromId][toId] = toNum(value);
             saveAllData();
-            syncAllTeamInputs();
-            renderMatrixTable();
+            if (window.pushDayToCloud) window.pushDayToCloud(getTodayKey(), appState);
+            if (activeTab === 5) renderMatrixTable();
         }
 
-        function onMatrixCellChange(fromId, toId, value) {
-            appState.matrix[fromId][toId] = toNum(value);
-            saveAllData();
-            syncAllTeamInputs();
-            renderMatrixTotalsOnly();
+        function switchTab(idx) {
+            activeTab = idx;
+            for (let i = 0; i < 6; i++) {
+                const btn = document.getElementById(`tabBtn${i}`);
+                const panel = document.getElementById(`tabPanel${i}`);
+                if (btn) {
+                    if (i === idx) {
+                        btn.className = "tab-btn tab-btn-active inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-sm";
+                    } else {
+                        btn.className = "tab-btn tab-btn-inactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:bg-slate-200/70 hover:text-slate-900";
+                    }
+                }
+                if (panel) {
+                    panel.classList.toggle("hidden", i !== idx);
+                }
+            }
+            if (idx === 5) {
+                setSummaryRound(summaryRound);
+                renderAllSummary();
+            }
+            lucide.createIcons();
         }
 
         // ==========================================
-        // 7. Render Summary Tab (Tab 5)
+        // 6. Summary Tables (Tab 5)
         // ==========================================
         function setSummaryRound(round) {
             summaryRound = round;
-            renderSummaryTab();
+            const bBefore = document.getElementById("btnRoundBefore");
+            const bAfter = document.getElementById("btnRoundAfter");
+            if (bBefore && bAfter) {
+                if (round === "before") {
+                    bBefore.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm";
+                    bAfter.className = "px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900";
+                } else {
+                    bAfter.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm";
+                    bBefore.className = "px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900";
+                }
+            }
+            renderSummaryTable();
         }
 
-        function renderSummaryTab() {
-            const roundLabel = summaryRound === "before" ? "รอบก่อน 17:00 น." : "รอบหลัง 17:00 น.";
-            document.getElementById("summarySubtitle").textContent = `${formatDisplayDate()} • ${roundLabel}`;
+        function renderAllSummary() {
+            renderSummaryTable();
+            renderOfferSummary();
+            renderMatrixTable();
+        }
 
-            const btnBefore = document.getElementById("btnRoundBefore");
-            const btnAfter = document.getElementById("btnRoundAfter");
-            if (summaryRound === "before") {
-                btnBefore.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm";
-                btnAfter.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800";
-            } else {
-                btnAfter.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm";
-                btnBefore.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800";
+        function renderSummaryTable() {
+            const tbody = document.getElementById("summaryTableBody");
+            const tfoot = document.getElementById("summaryTableFoot");
+            const subtitle = document.getElementById("summarySubtitle");
+            if (!tbody || !tfoot) return;
+
+            const roundLabel = summaryRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
+            if (subtitle) {
+                subtitle.textContent = `${formatDisplayDate()} • รอบ${roundLabel}`;
             }
 
-            let sumPeople = 0, sumPending = 0, sumNew = 0, sumNet = 0;
-            const tbody = document.getElementById("summaryTableBody");
+            let sumPeople = 0, sumPending = 0, sumNew = 0, sumTotal = 0;
+
             tbody.innerHTML = TEAMS.map(team => {
-                const t = appState.teams[team.id];
+                const t = appState.teams[team.id] || {};
                 const people = toNum(t.people);
                 const pendingVal = toNum(summaryRound === "before" ? t.pendingBefore : t.pendingAfter);
                 const newVal = toNum(summaryRound === "before" ? t.newBefore : t.newAfter);
@@ -1093,69 +1249,67 @@
                 sumPeople += people;
                 sumPending += pendingVal;
                 sumNew += newVal;
-                sumNet += netTotal;
+                sumTotal += netTotal;
 
                 return `
                 <tr class="hover:bg-slate-50/70 transition-colors">
-                    <td class="px-5 py-3.5 font-semibold text-slate-900">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full ${team.dot}"></span>
-                            <span>${team.name}</span>
-                        </div>
+                    <td class="px-5 py-3.5 font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full ${team.dot}"></span>
+                        <span>${team.name}</span>
                     </td>
                     <td class="px-4 py-3.5 text-center font-medium text-slate-700">${people}</td>
                     <td class="px-4 py-3.5 text-center font-medium text-slate-700">${pendingVal}</td>
                     <td class="px-4 py-3.5 text-center font-medium text-slate-700">${newVal}</td>
                     <td class="px-4 py-3.5 text-center font-bold text-slate-900">${netTotal}</td>
-                    <td class="px-5 py-3.5 text-center">
-                        <span class="inline-flex items-center justify-center min-w-[2.2rem] px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-sm">${perPerson}</span>
-                    </td>
-                </tr>
-                `;
+                    <td class="px-5 py-3.5 text-center font-bold text-indigo-600">${perPerson}</td>
+                </tr>`;
             }).join("");
 
-            document.getElementById("summaryTableFoot").innerHTML = `
+            const totalPerPerson = calcRoundUp(sumNew, sumPeople);
+            tfoot.innerHTML = `
                 <tr>
                     <td class="px-5 py-3.5 text-slate-900">รวมทั้งหมด</td>
                     <td class="px-4 py-3.5 text-center text-slate-900">${sumPeople}</td>
                     <td class="px-4 py-3.5 text-center text-slate-900">${sumPending}</td>
                     <td class="px-4 py-3.5 text-center text-slate-900">${sumNew}</td>
-                    <td class="px-4 py-3.5 text-center text-indigo-600">${sumNet}</td>
-                    <td class="px-5 py-3.5 text-center text-slate-400">—</td>
-                </tr>
-            `;
-
-            renderOfferSummaryTable();
-            renderMatrixTable();
+                    <td class="px-4 py-3.5 text-center text-slate-900">${sumTotal}</td>
+                    <td class="px-5 py-3.5 text-center text-indigo-600">${totalPerPerson}</td>
+                </tr>`;
         }
 
-        function renderOfferSummaryTable() {
+        function renderOfferSummary() {
             const tbody = document.getElementById("offerSummaryTableBody");
+            if (!tbody) return;
+
             const rows = [];
             TEAMS.forEach(fromTeam => {
-                const people = toNum(appState.teams[fromTeam.id]?.people);
+                const details = [];
+                let totalCases = 0;
                 TEAMS.forEach(toTeam => {
                     if (fromTeam.id === toTeam.id) return;
-                    const cases = toNum(appState.offerMatrix?.[fromTeam.id]?.[toTeam.id]);
-                    if (cases > 0) {
-                        rows.push(`
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="px-5 py-3.5 font-bold text-slate-900">${fromTeam.name}</td>
-                            <td class="px-4 py-3.5 font-semibold text-indigo-600">${toTeam.name}</td>
-                            <td class="px-4 py-3.5 text-center font-medium text-slate-700">${people}</td>
-                            <td class="px-5 py-3.5 text-right font-bold text-rose-600">รวม ${String(cases).padStart(2, "0")} เคส</td>
-                        </tr>
-                        `);
+                    const val = toNum(appState.offerMatrix?.[fromTeam.id]?.[toTeam.id]);
+                    if (val > 0) {
+                        details.push(`${toTeam.name} (${String(val).padStart(2, "0")})`);
+                        totalCases += val;
                     }
                 });
+                if (totalCases > 0) {
+                    const people = toNum(appState.teams[fromTeam.id]?.people);
+                    rows.push(`
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-5 py-3.5 font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full ${fromTeam.dot}"></span>
+                            <span>${fromTeam.name}</span>
+                        </td>
+                        <td class="px-4 py-3.5 text-slate-700">${details.join(", ")}</td>
+                        <td class="px-4 py-3.5 text-center text-slate-700">${people}</td>
+                        <td class="px-5 py-3.5 text-right font-bold text-rose-600">รวม ${String(totalCases).padStart(2, "0")} เคส</td>
+                    </tr>`);
+                }
             });
 
             if (rows.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="px-5 py-8 text-center text-slate-400 text-xs">ยังไม่มีรายการเสนอตัวช่วยทีมอื่น (กรอกยอดในกล่องสีแดงของแต่ละทีม)</td>
-                    </tr>
-                `;
+                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-xs text-slate-400">ยังไม่มีรายการเสนอตัวช่วยทีมอื่น</td></tr>`;
             } else {
                 tbody.innerHTML = rows.join("");
             }
@@ -1163,227 +1317,64 @@
 
         function renderMatrixTable() {
             const tbody = document.getElementById("matrixTableBody");
+            const tfoot = document.getElementById("matrixTableFoot");
+            if (!tbody || !tfoot) return;
+
+            const colTotals = {};
+            TEAMS.forEach(t => colTotals[t.id] = 0);
+            let grandTotal = 0;
+
             tbody.innerHTML = TEAMS.map(fromTeam => {
-                let rowSum = 0;
+                let rowTotal = 0;
                 const cells = TEAMS.map(toTeam => {
                     if (fromTeam.id === toTeam.id) {
-                        return `<td class="px-3 py-3 bg-slate-100/70 text-slate-400 select-none">—</td>`;
+                        return `<td class="px-3 py-2.5 bg-slate-100/70 text-slate-400 font-medium">—</td>`;
                     }
                     const val = toNum(appState.matrix?.[fromTeam.id]?.[toTeam.id]);
-                    rowSum += val;
+                    rowTotal += val;
+                    colTotals[toTeam.id] += val;
+                    grandTotal += val;
                     return `
-                    <td class="px-2 py-2.5">
+                    <td class="px-2 py-2">
                         <input type="number" min="0" value="${val}"
-                            id="mat_${fromTeam.id}_${toTeam.id}"
-                            oninput="onMatrixCellChange('${fromTeam.id}', '${toTeam.id}', this.value)"
-                            class="w-16 text-center px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-bold ${val > 0 ? 'text-indigo-600 border-indigo-300' : 'text-slate-700'} focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-                    </td>
-                    `;
+                            oninput="onMatrixDirectInput('${fromTeam.id}', '${toTeam.id}', this.value)"
+                            class="w-16 mx-auto text-center px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                    </td>`;
                 }).join("");
 
                 return `
-                <tr>
-                    <td class="px-5 py-3 text-left font-bold text-slate-900">${fromTeam.name}</td>
+                <tr class="hover:bg-slate-50/50">
+                    <td class="px-5 py-2.5 text-left font-bold text-slate-900">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full ${fromTeam.dot}"></span>
+                            <span>${fromTeam.name}</span>
+                        </div>
+                    </td>
                     ${cells}
-                    <td id="matRowSum_${fromTeam.id}" class="px-4 py-3 font-bold text-rose-600">${rowSum}</td>
-                </tr>
-                `;
+                    <td class="px-4 py-2.5 font-bold text-rose-600">${rowTotal}</td>
+                </tr>`;
             }).join("");
 
-            renderMatrixTotalsOnly();
-        }
-
-        function renderMatrixTotalsOnly() {
-            let grandTotal = 0;
-            const colTotals = {};
-            TEAMS.forEach(t => colTotals[t.id] = 0);
-
-            TEAMS.forEach(fromTeam => {
-                let rowSum = 0;
-                TEAMS.forEach(toTeam => {
-                    if (fromTeam.id === toTeam.id) return;
-                    const val = toNum(appState.matrix?.[fromTeam.id]?.[toTeam.id]);
-                    rowSum += val;
-                    colTotals[toTeam.id] += val;
-                    grandTotal += val;
-
-                    const inp = document.getElementById(`mat_${fromTeam.id}_${toTeam.id}`);
-                    if (inp) {
-                        if (val > 0) {
-                            inp.classList.add("text-indigo-600", "border-indigo-300");
-                            inp.classList.remove("text-slate-700");
-                        } else {
-                            inp.classList.remove("text-indigo-600", "border-indigo-300");
-                            inp.classList.add("text-slate-700");
-                        }
-                    }
-                });
-                const rowEl = document.getElementById(`matRowSum_${fromTeam.id}`);
-                if (rowEl) rowEl.textContent = rowSum;
-            });
-
-            document.getElementById("matrixTableFoot").innerHTML = `
+            tfoot.innerHTML = `
                 <tr>
-                    <td class="px-5 py-3.5 text-left text-emerald-600">รวมรับเข้า</td>
-                    ${TEAMS.map(t => `<td class="px-3 py-3.5 text-emerald-600">${colTotals[t.id]}</td>`).join("")}
-                    <td class="px-4 py-3.5 text-indigo-600">${grandTotal}</td>
-                </tr>
-            `;
+                    <td class="px-5 py-3 text-left text-slate-900">รวมรับเข้า</td>
+                    ${TEAMS.map(t => `<td class="px-3 py-3 text-emerald-600">${colTotals[t.id]}</td>`).join("")}
+                    <td class="px-4 py-3 text-indigo-600">${grandTotal}</td>
+                </tr>`;
+        }
+
+        function onMatrixDirectInput(fromId, toId, value) {
+            if (!appState.matrix[fromId]) appState.matrix[fromId] = {};
+            appState.matrix[fromId][toId] = toNum(value);
+            const greenEl = document.getElementById(`help_${fromId}_${toId}`);
+            if (greenEl) greenEl.value = toNum(value);
+            saveAllData();
+            if (window.pushDayToCloud) window.pushDayToCloud(getTodayKey(), appState);
+            renderMatrixTable();
         }
 
         // ==========================================
-        // 8. Tab Switching
-        // ==========================================
-        function switchTab(idx) {
-            activeTab = idx;
-            for (let i = 0; i <= 5; i++) {
-                const panel = document.getElementById(`tabPanel${i}`);
-                const btn = document.getElementById(`tabBtn${i}`);
-                if (!panel || !btn) continue;
-                if (i === idx) {
-                    panel.classList.remove("hidden");
-                    btn.classList.add("tab-btn-active", "bg-slate-900", "text-white", "shadow-sm");
-                    btn.classList.remove("tab-btn-inactive", "text-slate-600", "hover:bg-white/70");
-                } else {
-                    panel.classList.add("hidden");
-                    btn.classList.remove("tab-btn-active", "bg-slate-900", "text-white", "shadow-sm");
-                    btn.classList.add("tab-btn-inactive", "text-slate-600", "hover:bg-white/70");
-                }
-            }
-            if (idx === 5) renderSummaryTab();
-            else syncAllTeamInputs();
-        }
-
-        // ==========================================
-        // 9. Copy Reports (Formal, Structured Headings, No Polite Endings)
-        // ==========================================
-        function copySummaryTable() {
-            const roundLabel = summaryRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
-            const teamLines = TEAMS.map(team => {
-                const t = appState.teams[team.id] || {};
-                const pendingVal = toNum(summaryRound === "before" ? t.pendingBefore : t.pendingAfter);
-                const newVal = toNum(summaryRound === "before" ? t.newBefore : t.newAfter);
-                const netTotal = pendingVal + newVal;
-                const people = toNum(t.people);
-                const perPerson = calcRoundUp(newVal, people);
-                return `• ทีม ${team.name}\n  - Pending: ${pendingVal} เคส | New: ${newVal} เคส | รวมสุทธิ: ${netTotal} เคส\n  - ผู้ปฏิบัติงาน: ${people} คน | จัดสรรเคสใหม่เฉลี่ย: ${perPerson} เคส/คน`;
-            });
-
-            const helpParts = [];
-            TEAMS.forEach(fromTeam => {
-                TEAMS.forEach(toTeam => {
-                    if (fromTeam.id === toTeam.id) return;
-                    const totalCases = toNum(appState.matrix?.[fromTeam.id]?.[toTeam.id]);
-                    if (totalCases > 0) {
-                        helpParts.push(`• ทีม ${fromTeam.name} สนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
-                    }
-                });
-            });
-
-            let text = `รายงานสรุปการจัดสรรงานประจำวัน${formatDisplayDate()}\nรอบ${roundLabel}\n\n[ปริมาณงานแยกตามทีม]\n${teamLines.join("\n")}\n\n[การสนับสนุนงานข้ามทีม]\n`;
-            text += helpParts.length > 0 ? helpParts.join("\n") : `• ไม่มีรายการสนับสนุนงานข้ามทีม`;
-            copyTextToClipboard(text, "คัดลอกรายงานสรุปแบบหัวข้อเรียบร้อยแล้ว");
-        }
-
-        function copyOfferSummary() {
-            const helpParts = [];
-            TEAMS.forEach(fromTeam => {
-                TEAMS.forEach(toTeam => {
-                    if (fromTeam.id === toTeam.id) return;
-                    const totalCases = toNum(appState.offerMatrix?.[fromTeam.id]?.[toTeam.id]);
-                    if (totalCases > 0) {
-                        helpParts.push(`• ทีม ${fromTeam.name} เสนอสนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
-                    }
-                });
-            });
-            const text = `รายงานสรุปการเสนอสนับสนุนงานข้ามทีมประจำวัน${formatDisplayDate()}\n\n` + (helpParts.length > 0
-                ? helpParts.join("\n")
-                : `• ไม่มีรายการเสนอสนับสนุนงานข้ามทีม (รวม 00 เคส)`);
-            copyTextToClipboard(text, "คัดลอกรายงานสรุปการเสนอสนับสนุนเรียบร้อยแล้ว");
-        }
-
-        function copyMatrixSummary() {
-            const helpParts = [];
-            TEAMS.forEach(fromTeam => {
-                TEAMS.forEach(toTeam => {
-                    if (fromTeam.id === toTeam.id) return;
-                    const totalCases = toNum(appState.matrix?.[fromTeam.id]?.[toTeam.id]);
-                    if (totalCases > 0) {
-                        helpParts.push(`• ทีม ${fromTeam.name} สนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
-                    }
-                });
-            });
-            const text = `รายงานสรุปการสนับสนุนงานข้ามทีมประจำวัน${formatDisplayDate()}\n\n` + (helpParts.length > 0
-                ? helpParts.join("\n")
-                : `• ไม่มีรายการสนับสนุนงานข้ามทีม (รวม 00 เคส)`);
-            copyTextToClipboard(text, "คัดลอกรายงานสรุปการสนับสนุนงานเรียบร้อยแล้ว");
-        }
-
-        function copyTextToClipboard(text, successMsg) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => {
-                    showToast(successMsg);
-                }).catch(() => fallbackCopy(text, successMsg));
-            } else {
-                fallbackCopy(text, successMsg);
-            }
-        }
-
-        function fallbackCopy(text, successMsg) {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-            showToast(successMsg);
-        }
-
-        // ==========================================
-        // 10. Capture as PNG Image (html2canvas)
-        // ==========================================
-        async function captureElementAsImage(elementId, filePrefix) {
-            const el = document.getElementById(elementId);
-            if (!el) return;
-            const isDark = document.body.classList.contains("dark-mode");
-            el.classList.add("capture-hide-active");
-            try {
-                const canvas = await html2canvas(el, {
-                    scale: 2,
-                    backgroundColor: isDark ? "#111827" : "#ffffff",
-                    useCORS: true
-                });
-                el.classList.remove("capture-hide-active");
-
-                canvas.toBlob(async (blob) => {
-                    if (!blob) return;
-                    try {
-                        if (navigator.clipboard && window.ClipboardItem) {
-                            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-                            showToast("คัดลอกรูปภาพลง Clipboard เรียบร้อยแล้ว");
-                            return;
-                        }
-                    } catch (err) {
-                        // Fallback to download
-                    }
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = `${filePrefix}-${getTodayKey()}.png`;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                    showToast("ดาวน์โหลดรูปภาพ PNG เรียบร้อยแล้ว");
-                }, "image/png");
-            } catch (err) {
-                el.classList.remove("capture-hide-active");
-                showToast("ไม่สามารถสร้างรูปภาพได้");
-            }
-        }
-
-        // ==========================================
-        // 11. Reset Modal
+        // 7. Reset Modal
         // ==========================================
         function openResetModal() {
             const m = document.getElementById("resetModal");
@@ -1398,16 +1389,18 @@
         }
 
         function confirmReset() {
-            appState = createEmptyDayState(appState.teams);
+            const prevTeams = appState.teams;
+            appState = createEmptyDayState(prevTeams);
             saveAllData();
+            if (window.pushDayToCloud) window.pushDayToCloud(getTodayKey(), appState);
             syncAllTeamInputs();
-            renderSummaryTab();
+            if (activeTab === 5) renderAllSummary();
             closeResetModal();
             showToast("รีเซ็ตยอดประจำวันเรียบร้อยแล้ว");
         }
 
         // ==========================================
-        // 12. Daily History Log Modal & Inline Edit
+        // 8. Daily History Modal & Edit Mode
         // ==========================================
         function openHistoryModal() {
             selectedHistoryDate = getTodayKey();
@@ -1417,6 +1410,7 @@
             m.classList.remove("hidden");
             m.classList.add("flex");
             renderHistoryView();
+            lucide.createIcons();
         }
 
         function closeHistoryModal() {
@@ -1437,9 +1431,12 @@
 
         function shiftHistoryDate(deltaDays) {
             const [y, m, d] = selectedHistoryDate.split("-").map(Number);
-            const dt = new Date(y, m - 1, d + deltaDays);
-            const nextKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-            selectHistoryDate(nextKey);
+            const dt = new Date(y, m - 1, d);
+            dt.setDate(dt.getDate() + deltaDays);
+            const ny = dt.getFullYear();
+            const nm = String(dt.getMonth() + 1).padStart(2, "0");
+            const nd = String(dt.getDate()).padStart(2, "0");
+            selectHistoryDate(`${ny}-${nm}-${nd}`);
         }
 
         function setHistoryRound(round) {
@@ -1448,10 +1445,13 @@
         }
 
         function toggleHistoryEdit() {
+            const existing = dailyLogs[selectedHistoryDate];
+            if (!existing) {
+                dailyLogs[selectedHistoryDate] = createEmptyDayState(appState.teams);
+            }
             if (!isHistoryEditing) {
-                const existing = dailyLogs[selectedHistoryDate] || createEmptyDayState(appState.teams);
-                historyEditDraft = ensureStateShape(cloneState(existing));
                 isHistoryEditing = true;
+                historyEditDraft = cloneState(ensureStateShape(dailyLogs[selectedHistoryDate]));
             } else {
                 isHistoryEditing = false;
                 historyEditDraft = null;
@@ -1459,23 +1459,13 @@
             renderHistoryView();
         }
 
-        function onHistoryTeamChange(teamId, field, value) {
-            if (!historyEditDraft) return;
-            historyEditDraft.teams[teamId][field] = toNum(value);
-        }
-
-        function onHistoryMatrixChange(fromId, toId, value) {
-            if (!historyEditDraft) return;
-            historyEditDraft.matrix[fromId][toId] = toNum(value);
-        }
-
         function saveHistoryEdit() {
             if (!historyEditDraft) return;
             dailyLogs[selectedHistoryDate] = cloneState(historyEditDraft);
             if (selectedHistoryDate === getTodayKey()) {
-                appState = ensureStateShape(cloneState(historyEditDraft));
+                appState = cloneState(historyEditDraft);
                 syncAllTeamInputs();
-                renderSummaryTab();
+                if (activeTab === 5) renderAllSummary();
             }
             try {
                 localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(dailyLogs));
@@ -1483,227 +1473,243 @@
             isHistoryEditing = false;
             historyEditDraft = null;
             renderHistoryView();
-            showToast(`บันทึกข้อมูลวันที่ ${selectedHistoryDate} เรียบร้อยแล้ว`);
+            showToast(`บันทึกการแก้ไขวันที่ ${selectedHistoryDate} เรียบร้อยแล้ว`);
+        }
+
+        function createHistoryForEmptyDate() {
+            dailyLogs[selectedHistoryDate] = createEmptyDayState(appState.teams);
+            isHistoryEditing = true;
+            historyEditDraft = cloneState(dailyLogs[selectedHistoryDate]);
+            renderHistoryView();
+        }
+
+        function onHistoryTeamDraftInput(teamId, field, value) {
+            if (!historyEditDraft?.teams?.[teamId]) return;
+            historyEditDraft.teams[teamId][field] = toNum(value);
+        }
+
+        function onHistoryMatrixDraftInput(fromId, toId, value) {
+            if (!historyEditDraft?.matrix?.[fromId]) return;
+            historyEditDraft.matrix[fromId][toId] = toNum(value);
         }
 
         function renderHistoryView() {
-            document.getElementById("historyDatePicker").value = selectedHistoryDate;
-            document.getElementById("historyDateLabel").textContent = formatThaiDateKey(selectedHistoryDate);
-
-            // Round buttons
-            const btnB = document.getElementById("histRoundBefore");
-            const btnA = document.getElementById("histRoundAfter");
-            if (historyRound === "before") {
-                btnB.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white";
-                btnA.className = "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500";
-            } else {
-                btnA.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white";
-                btnB.className = "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500";
-            }
-
-            // Edit / Save buttons
+            const picker = document.getElementById("historyDatePicker");
+            const label = document.getElementById("historyDateLabel");
+            const pills = document.getElementById("historyDatePills");
+            const body = document.getElementById("historyContentBody");
+            const bBefore = document.getElementById("histRoundBefore");
+            const bAfter = document.getElementById("histRoundAfter");
             const btnEdit = document.getElementById("btnToggleHistoryEdit");
             const btnSave = document.getElementById("btnSaveHistoryEdit");
-            if (isHistoryEditing) {
-                btnEdit.innerHTML = `<i data-lucide="x" class="w-3.5 h-3.5"></i> ยกเลิก`;
-                btnEdit.className = "inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium";
-                btnSave.classList.remove("hidden");
-            } else {
-                btnEdit.innerHTML = `<i data-lucide="pencil" class="w-3.5 h-3.5"></i> แก้ไขข้อมูล`;
-                btnEdit.className = "inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium";
-                btnSave.classList.add("hidden");
+
+            if (picker) picker.value = selectedHistoryDate;
+            if (label) label.textContent = formatThaiDateKey(selectedHistoryDate);
+
+            if (bBefore && bAfter) {
+                bBefore.className = historyRound === "before"
+                    ? "px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+                    : "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600";
+                bAfter.className = historyRound === "after"
+                    ? "px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+                    : "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600";
             }
 
-            // Saved Date Pills
-            const savedDates = Object.keys(dailyLogs).sort().reverse().slice(0, 10);
-            document.getElementById("historyDatePills").innerHTML = savedDates.map(dk => `
-                <button onclick="selectHistoryDate('${dk}')"
-                    class="px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition-colors ${dk === selectedHistoryDate
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                    ${dk}
-                </button>
-            `).join("");
+            if (btnEdit && btnSave) {
+                if (isHistoryEditing) {
+                    btnEdit.innerHTML = `<i data-lucide="x" class="w-3.5 h-3.5"></i> ยกเลิก`;
+                    btnSave.classList.remove("hidden");
+                } else {
+                    btnEdit.innerHTML = `<i data-lucide="pencil" class="w-3.5 h-3.5"></i> แก้ไขข้อมูล`;
+                    btnSave.classList.add("hidden");
+                }
+            }
 
-            const bodyEl = document.getElementById("historyContentBody");
-            const log = isHistoryEditing ? historyEditDraft : dailyLogs[selectedHistoryDate];
+            const savedDates = Object.keys(dailyLogs).sort().reverse().slice(0, 14);
+            if (pills) {
+                pills.innerHTML = savedDates.map(d => `
+                    <button onclick="selectHistoryDate('${d}')"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap border transition-colors ${d === selectedHistoryDate ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                        ${d}
+                    </button>
+                `).join("");
+            }
 
-            if (!log) {
-                bodyEl.innerHTML = `
-                    <div class="py-12 text-center">
-                        <p class="text-sm font-medium text-slate-500">ไม่มีข้อมูลบันทึกสำหรับวันที่ ${formatThaiDateKey(selectedHistoryDate)}</p>
-                        <button onclick="toggleHistoryEdit()" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">
+            const rawData = isHistoryEditing ? historyEditDraft : dailyLogs[selectedHistoryDate];
+            if (!rawData) {
+                if (body) {
+                    body.innerHTML = `
+                    <div class="py-12 text-center space-y-3">
+                        <p class="text-sm text-slate-500">ไม่มีข้อมูลบันทึกสำหรับวันที่ ${formatThaiDateKey(selectedHistoryDate)}</p>
+                        <button onclick="createHistoryForEmptyDate()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
                             เพิ่มข้อมูลสำหรับวันนี้
                         </button>
-                    </div>
-                `;
+                    </div>`;
+                }
                 lucide.createIcons();
                 return;
             }
 
-            const pField = historyRound === "before" ? "pendingBefore" : "pendingAfter";
-            const nField = historyRound === "before" ? "newBefore" : "newAfter";
+            const st = ensureStateShape(rawData);
+            const pKey = historyRound === "before" ? "pendingBefore" : "pendingAfter";
+            const nKey = historyRound === "before" ? "newBefore" : "newAfter";
             const roundLabel = historyRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
 
-            // 1. Summary Table HTML
-            let sumPeople = 0, sumP = 0, sumN = 0, sumNet = 0;
+            let sumPeople = 0, sumPending = 0, sumNew = 0, sumTotal = 0;
             const summaryRows = TEAMS.map(team => {
-                const t = log.teams?.[team.id] || {};
+                const t = st.teams[team.id] || {};
                 const people = toNum(t.people);
-                const pVal = toNum(t[pField]);
-                const nVal = toNum(t[nField]);
-                const net = pVal + nVal;
-                const per = calcRoundUp(nVal, people);
-                sumPeople += people; sumP += pVal; sumN += nVal; sumNet += net;
+                const pendingVal = toNum(t[pKey]);
+                const newVal = toNum(t[nKey]);
+                const netTotal = pendingVal + newVal;
+                const perPerson = calcRoundUp(newVal, people);
+                sumPeople += people; sumPending += pendingVal; sumNew += newVal; sumTotal += netTotal;
 
                 if (isHistoryEditing) {
                     return `
                     <tr>
-                        <td class="px-4 py-2.5 font-semibold text-slate-900">${team.name}</td>
-                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${people}" oninput="onHistoryTeamChange('${team.id}','people',this.value)" class="w-16 text-center px-2 py-1 rounded-lg border border-slate-300 font-semibold" /></td>
-                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${pVal}" oninput="onHistoryTeamChange('${team.id}','${pField}',this.value)" class="w-16 text-center px-2 py-1 rounded-lg border border-slate-300 font-semibold" /></td>
-                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${nVal}" oninput="onHistoryTeamChange('${team.id}','${nField}',this.value)" class="w-16 text-center px-2 py-1 rounded-lg border border-slate-300 font-semibold" /></td>
-                        <td class="px-3 py-2 text-center font-bold">${net}</td>
-                        <td class="px-3 py-2 text-center font-bold text-indigo-600">${per}</td>
+                        <td class="px-4 py-2.5 font-bold text-slate-900">${team.name}</td>
+                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${people}" oninput="onHistoryTeamDraftInput('${team.id}','people',this.value)" class="w-16 text-center px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold" /></td>
+                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${pendingVal}" oninput="onHistoryTeamDraftInput('${team.id}','${pKey}',this.value)" class="w-16 text-center px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold" /></td>
+                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${newVal}" oninput="onHistoryTeamDraftInput('${team.id}','${nKey}',this.value)" class="w-16 text-center px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold" /></td>
+                        <td class="px-4 py-2.5 text-center font-bold text-slate-900">${netTotal}</td>
+                        <td class="px-4 py-2.5 text-center font-bold text-indigo-600">${perPerson}</td>
                     </tr>`;
                 }
                 return `
                 <tr>
-                    <td class="px-4 py-2.5 font-semibold text-slate-900">${team.name}</td>
-                    <td class="px-3 py-2.5 text-center">${people}</td>
-                    <td class="px-3 py-2.5 text-center">${pVal}</td>
-                    <td class="px-3 py-2.5 text-center">${nVal}</td>
-                    <td class="px-3 py-2.5 text-center font-bold">${net}</td>
-                    <td class="px-3 py-2.5 text-center font-bold text-indigo-600">${per}</td>
+                    <td class="px-4 py-2.5 font-bold text-slate-900">${team.name}</td>
+                    <td class="px-4 py-2.5 text-center">${people}</td>
+                    <td class="px-4 py-2.5 text-center">${pendingVal}</td>
+                    <td class="px-4 py-2.5 text-center">${newVal}</td>
+                    <td class="px-4 py-2.5 text-center font-bold text-slate-900">${netTotal}</td>
+                    <td class="px-4 py-2.5 text-center font-bold text-indigo-600">${perPerson}</td>
                 </tr>`;
             }).join("");
 
-            // 2. Offer Summary Rows
             const offerRows = [];
             TEAMS.forEach(fromTeam => {
-                const people = toNum(log.teams?.[fromTeam.id]?.people);
+                const details = [];
+                let totalCases = 0;
                 TEAMS.forEach(toTeam => {
                     if (fromTeam.id === toTeam.id) return;
-                    const c = toNum(log.offerMatrix?.[fromTeam.id]?.[toTeam.id]);
-                    if (c > 0) {
-                        offerRows.push(`
-                        <tr>
-                            <td class="px-4 py-2.5 font-bold">${fromTeam.name}</td>
-                            <td class="px-3 py-2.5 text-indigo-600 font-semibold">${toTeam.name}</td>
-                            <td class="px-3 py-2.5 text-center">${people}</td>
-                            <td class="px-4 py-2.5 text-right font-bold text-rose-600">รวม ${String(c).padStart(2, "0")} เคส</td>
-                        </tr>`);
+                    const v = toNum(st.offerMatrix?.[fromTeam.id]?.[toTeam.id]);
+                    if (v > 0) {
+                        details.push(`${toTeam.name} (${String(v).padStart(2, "0")})`);
+                        totalCases += v;
                     }
                 });
+                if (totalCases > 0) {
+                    offerRows.push(`
+                    <tr>
+                        <td class="px-4 py-2.5 font-bold">${fromTeam.name}</td>
+                        <td class="px-4 py-2.5">${details.join(", ")}</td>
+                        <td class="px-4 py-2.5 text-right font-bold text-rose-600">รวม ${String(totalCases).padStart(2, "0")} เคส</td>
+                    </tr>`);
+                }
             });
 
-            // 3. Matrix Rows
-            const matRows = TEAMS.map(fromTeam => {
+            const matrixRows = TEAMS.map(fromTeam => {
                 let rowSum = 0;
                 const cells = TEAMS.map(toTeam => {
                     if (fromTeam.id === toTeam.id) return `<td class="px-2 py-2 bg-slate-100/70 text-slate-400">—</td>`;
-                    const v = toNum(log.matrix?.[fromTeam.id]?.[toTeam.id]);
+                    const v = toNum(st.matrix?.[fromTeam.id]?.[toTeam.id]);
                     rowSum += v;
                     if (isHistoryEditing) {
-                        return `<td class="px-1.5 py-1.5"><input type="number" min="0" value="${v}" oninput="onHistoryMatrixChange('${fromTeam.id}','${toTeam.id}',this.value)" class="w-14 text-center px-1.5 py-1 rounded-lg border border-slate-300 font-semibold" /></td>`;
+                        return `<td class="px-1 py-1.5"><input type="number" min="0" value="${v}" oninput="onHistoryMatrixDraftInput('${fromTeam.id}','${toTeam.id}',this.value)" class="w-12 text-center px-1 py-1 rounded-lg border border-slate-200 text-xs font-bold" /></td>`;
                     }
-                    return `<td class="px-2 py-2 font-semibold ${v > 0 ? 'text-indigo-600' : 'text-slate-400'}">${v}</td>`;
+                    return `<td class="px-2 py-2 font-medium">${v}</td>`;
                 }).join("");
-                return `
-                <tr>
-                    <td class="px-4 py-2 text-left font-bold">${fromTeam.name}</td>
-                    ${cells}
-                    <td class="px-3 py-2 font-bold text-rose-600">${rowSum}</td>
-                </tr>`;
+                return `<tr><td class="px-4 py-2 text-left font-bold">${fromTeam.name}</td>${cells}<td class="px-3 py-2 font-bold text-rose-600">${rowSum}</td></tr>`;
             }).join("");
 
-            bodyEl.innerHTML = `
+            if (body) {
+                body.innerHTML = `
                 <div class="space-y-5">
-                    <div class="rounded-2xl border border-slate-200 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-800">ตารางสรุปแจกงาน (${formatThaiDateKey(selectedHistoryDate)} • รอบ${roundLabel})</span>
-                        </div>
-                        <div class="overflow-x-auto">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900 mb-2">สรุปแจกงาน ${formatThaiDateKey(selectedHistoryDate)} (${roundLabel})</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
                             <table class="w-full text-xs text-left">
                                 <thead>
-                                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
                                         <th class="px-4 py-2.5">ทีม</th>
-                                        <th class="px-3 py-2.5 text-center">คนทำงาน</th>
-                                        <th class="px-3 py-2.5 text-center">Pending</th>
-                                        <th class="px-3 py-2.5 text-center">New</th>
-                                        <th class="px-3 py-2.5 text-center">รวมสุทธิ</th>
-                                        <th class="px-3 py-2.5 text-center text-indigo-600">เคสใหม่/คน</th>
+                                        <th class="px-4 py-2.5 text-center">คนทำงาน</th>
+                                        <th class="px-4 py-2.5 text-center">Pending</th>
+                                        <th class="px-4 py-2.5 text-center">New</th>
+                                        <th class="px-4 py-2.5 text-center">รวมสุทธิ</th>
+                                        <th class="px-4 py-2.5 text-center text-indigo-600">เคสใหม่ / คน</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">${summaryRows}</tbody>
-                                <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
-                                    <tr>
+                                <tfoot>
+                                    <tr class="bg-slate-50 font-bold border-t border-slate-200">
                                         <td class="px-4 py-2.5">รวมทั้งหมด</td>
-                                        <td class="px-3 py-2.5 text-center">${sumPeople}</td>
-                                        <td class="px-3 py-2.5 text-center">${sumP}</td>
-                                        <td class="px-3 py-2.5 text-center">${sumN}</td>
-                                        <td class="px-3 py-2.5 text-center text-indigo-600">${sumNet}</td>
-                                        <td class="px-3 py-2.5 text-center text-slate-400">—</td>
+                                        <td class="px-4 py-2.5 text-center">${sumPeople}</td>
+                                        <td class="px-4 py-2.5 text-center">${sumPending}</td>
+                                        <td class="px-4 py-2.5 text-center">${sumNew}</td>
+                                        <td class="px-4 py-2.5 text-center">${sumTotal}</td>
+                                        <td class="px-4 py-2.5 text-center text-indigo-600">${calcRoundUp(sumNew, sumPeople)}</td>
                                     </tr>
                                 </tfoot>
                             </table>
                         </div>
                     </div>
 
-                    <div class="rounded-2xl border border-slate-200 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-800">สรุปการเสนอตัวช่วยทีมอื่น</div>
-                        <div class="overflow-x-auto">
+                    ${offerRows.length > 0 ? `
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900 mb-2">สรุปการเสนอตัวช่วยทีมอื่น</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
                             <table class="w-full text-xs text-left">
-                                <thead>
-                                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                                        <th class="px-4 py-2.5">ทีมที่เสนอช่วย</th>
-                                        <th class="px-3 py-2.5">เสนอช่วยทีม</th>
-                                        <th class="px-3 py-2.5 text-center">จำนวนคน</th>
-                                        <th class="px-4 py-2.5 text-right text-rose-600">รวมเคส</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    ${offerRows.length > 0 ? offerRows.join("") : `<tr><td colspan="4" class="px-4 py-4 text-center text-slate-400">ไม่มีรายการเสนอตัวช่วยทีมอื่น</td></tr>`}
-                                </tbody>
+                                <tbody class="divide-y divide-slate-100">${offerRows.join("")}</tbody>
                             </table>
                         </div>
-                    </div>
+                    </div>` : ''}
 
-                    <div class="rounded-2xl border border-slate-200 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-800">ตาราง Matrix การช่วยงานข้ามทีม</div>
-                        <div class="overflow-x-auto">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900 mb-2">Matrix การช่วยงานข้ามทีม</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
                             <table class="w-full text-xs text-center">
                                 <thead>
-                                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                                        <th class="px-4 py-2.5 text-left">ทีมที่ช่วย \ ช่วยทีม</th>
-                                        <th class="px-2 py-2.5">Car</th>
-                                        <th class="px-2 py-2.5">M</th>
-                                        <th class="px-2 py-2.5">Land</th>
-                                        <th class="px-2 py-2.5">T4</th>
-                                        <th class="px-2 py-2.5">T3</th>
-                                        <th class="px-3 py-2.5 text-rose-600">รวมช่วยออก</th>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                                        <th class="px-4 py-2 text-left">ทีมที่ช่วย \\ ช่วยทีม</th>
+                                        ${TEAMS.map(t => `<th class="px-2 py-2">${t.name}</th>`).join("")}
+                                        <th class="px-3 py-2 text-rose-600">รวมออก</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-100">${matRows}</tbody>
+                                <tbody class="divide-y divide-slate-100">${matrixRows}</tbody>
                             </table>
                         </div>
                     </div>
-                </div>
-            `;
+                </div>`;
+            }
             lucide.createIcons();
         }
 
-        function copyHistorySummary() {
-            const log = dailyLogs[selectedHistoryDate];
-            if (!log) {
-                showToast("ไม่มีข้อมูลสำหรับวันที่เลือก");
-                return;
+        // ==========================================
+        // 9. Copy Text (Formal Heading Format) & Image Capture
+        // ==========================================
+        function copyTextToClipboard(text, successMsg) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg || "คัดลอกข้อความเรียบร้อยแล้ว");
+            } catch (e) {
+                showToast("ไม่สามารถคัดลอกข้อความได้");
             }
-            const roundLabel = historyRound === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
+            document.body.removeChild(ta);
+        }
+
+        function buildFormalSummaryText(stateObj, dateDisplay, roundKey) {
+            const roundLabel = roundKey === "before" ? "ก่อน 17:00 น." : "หลัง 17:00 น.";
             const teamLines = TEAMS.map(team => {
-                const t = log.teams?.[team.id] || {};
-                const pendingVal = toNum(historyRound === "before" ? t.pendingBefore : t.pendingAfter);
-                const newVal = toNum(historyRound === "before" ? t.newBefore : t.newAfter);
+                const t = stateObj.teams[team.id] || {};
+                const pendingVal = toNum(roundKey === "before" ? t.pendingBefore : t.pendingAfter);
+                const newVal = toNum(roundKey === "before" ? t.newBefore : t.newAfter);
                 const netTotal = pendingVal + newVal;
                 const people = toNum(t.people);
                 const perPerson = calcRoundUp(newVal, people);
@@ -1714,16 +1720,192 @@
             TEAMS.forEach(fromTeam => {
                 TEAMS.forEach(toTeam => {
                     if (fromTeam.id === toTeam.id) return;
-                    const totalCases = toNum(log.matrix?.[fromTeam.id]?.[toTeam.id]);
+                    const totalCases = toNum(stateObj.matrix?.[fromTeam.id]?.[toTeam.id]);
                     if (totalCases > 0) {
                         helpParts.push(`• ทีม ${fromTeam.name} สนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
                     }
                 });
             });
 
-            let text = `รายงานสรุปการจัดสรรงานประจำวันที่ ${formatThaiDateKey(selectedHistoryDate)}\nรอบ${roundLabel}\n\n[ปริมาณงานแยกตามทีม]\n${teamLines.join("\n")}\n\n[การสนับสนุนงานข้ามทีม]\n`;
-            text += helpParts.length > 0 ? helpParts.join("\n") : `• ไม่มีรายการสนับสนุนงานข้ามทีม`;
-            copyTextToClipboard(text, "คัดลอกรายงานสรุปย้อนหลังแบบหัวข้อเรียบร้อยแล้ว");
+            let text = `รายงานสรุปการจัดสรรงานประจำวัน${dateDisplay}\nรอบ${roundLabel}\n\n[ปริมาณงานแยกตามทีม]\n${teamLines.join("\n")}\n\n[การสนับสนุนงานข้ามทีม]\n`;
+            text += helpParts.length > 0 ? helpParts.join("\n") : "• ไม่มีรายการสนับสนุนงานข้ามทีม";
+            return text;
+        }
+
+        function copySummaryTable() {
+            const text = buildFormalSummaryText(appState, formatDisplayDate(), summaryRound);
+            copyTextToClipboard(text, "คัดลอกรายงานสรุปแบบหัวข้อเรียบร้อยแล้ว");
+        }
+
+        function copyOfferSummary() {
+            const helpParts = [];
+            TEAMS.forEach(fromTeam => {
+                TEAMS.forEach(toTeam => {
+                    if (fromTeam.id === toTeam.id) return;
+                    const totalCases = toNum(appState.offerMatrix?.[fromTeam.id]?.[toTeam.id]);
+                    if (totalCases > 0) {
+                        helpParts.push(`• ทีม ${fromTeam.name} เสนอสนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
+                    }
+                });
+            });
+            const text = `รายงานสรุปการเสนอสนับสนุนงานข้ามทีมประจำวัน${formatDisplayDate()}\n\n` +
+                (helpParts.length > 0 ? helpParts.join("\n") : "• ไม่มีรายการเสนอสนับสนุนงานข้ามทีม (รวม 00 เคส)");
+            copyTextToClipboard(text, "คัดลอกรายงานสรุปการเสนอสนับสนุนเรียบร้อยแล้ว");
+        }
+
+        function copyMatrixSummary() {
+            const helpParts = [];
+            TEAMS.forEach(fromTeam => {
+                TEAMS.forEach(toTeam => {
+                    if (fromTeam.id === toTeam.id) return;
+                    const totalCases = toNum(appState.matrix?.[fromTeam.id]?.[toTeam.id]);
+                    if (totalCases > 0) {
+                        helpParts.push(`• ทีม ${fromTeam.name} สนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
+                    }
+                });
+            });
+            const text = `รายงานสรุปการสนับสนุนงานข้ามทีม (Matrix) ประจำวัน${formatDisplayDate()}\n\n` +
+                (helpParts.length > 0 ? helpParts.join("\n") : "• ไม่มีรายการสนับสนุนงานข้ามทีม");
+            copyTextToClipboard(text, "คัดลอกรายงานสรุป Matrix เรียบร้อยแล้ว");
+        }
+
+        function copyHistorySummary() {
+            const data = dailyLogs[selectedHistoryDate];
+            if (!data) {
+                showToast("ไม่มีข้อมูลสำหรับวันที่เลือก");
+                return;
+            }
+            const text = buildFormalSummaryText(ensureStateShape(data), formatThaiDateKey(selectedHistoryDate), historyRound);
+            copyTextToClipboard(text, "คัดลอกรายงานสรุปย้อนหลังเรียบร้อยแล้ว");
+        }
+
+        async function captureElementAsImage(elementId, fileNamePrefix) {
+            const el = document.getElementById(elementId);
+            if (!el || typeof html2canvas === "undefined") {
+                showToast("ไม่สามารถสร้างรูปภาพได้ในขณะนี้");
+                return;
+            }
+            el.classList.add("capture-hide-active");
+            try {
+                const canvas = await html2canvas(el, {
+                    scale: 2,
+                    backgroundColor: document.body.classList.contains("dark-mode") ? "#111827" : "#ffffff",
+                    useCORS: true
+                });
+                const link = document.createElement("a");
+                link.download = `${fileNamePrefix || "summary"}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                showToast("บันทึกรูปภาพเรียบร้อยแล้ว");
+            } catch (e) {
+                showToast("เกิดข้อผิดพลาดในการสร้างรูปภาพ");
+            } finally {
+                el.classList.remove("capture-hide-active");
+            }
+        }
+
+        // ==========================================
+        // 12.5 Admin Panel Functions
+        // ==========================================
+        function openAdminModal() {
+            if (!isAdminUser(currentUser)) {
+                showToast("คุณไม่มีสิทธิ์เข้าถึงหน้าผู้ดูแลระบบ");
+                return;
+            }
+            const m = document.getElementById("adminModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+            switchAdminTab(activeAdminTab || "users");
+            if (window.loadAdminData) window.loadAdminData();
+            lucide.createIcons();
+        }
+
+        function closeAdminModal() {
+            const m = document.getElementById("adminModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function switchAdminTab(tab) {
+            activeAdminTab = tab;
+            const tabs = { users: "adminTabUsers", logs: "adminTabLogs", announce: "adminTabAnnounce" };
+            const panes = { users: "adminPaneUsers", logs: "adminPaneLogs", announce: "adminPaneAnnounce" };
+            Object.keys(tabs).forEach(k => {
+                const btn = document.getElementById(tabs[k]);
+                const pane = document.getElementById(panes[k]);
+                if (k === tab) {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white";
+                    pane.classList.remove("hidden");
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500";
+                    pane.classList.add("hidden");
+                }
+            });
+            renderAdminUsers();
+            renderAdminLogs();
+        }
+
+        function renderAdminUsers() {
+            const tbody = document.getElementById("adminUsersTableBody");
+            const countEl = document.getElementById("adminSummaryCount");
+            if (!tbody) return;
+            if (countEl) countEl.textContent = `ผู้ใช้งานทั้งหมด ${adminUsersList.length} คน`;
+
+            if (adminUsersList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">ยังไม่มีข้อมูลผู้ใช้งาน</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = adminUsersList.map(u => {
+                const last = u.lastSeen ? new Date(u.lastSeen).toLocaleString("th-TH") : "-";
+                const isSelf = isAdminUser(u.username);
+                const statusBadge = u.kicked
+                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">ถูกระงับ</span>`
+                    : (u.online
+                        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ออนไลน์</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">ออฟไลน์</span>`);
+
+                return `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="px-4 py-3 font-bold text-slate-900">
+                        ${u.username} ${isSelf ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Admin</span>' : ''}
+                    </td>
+                    <td class="px-3 py-3 text-slate-600">${u.email || "-"}</td>
+                    <td class="px-3 py-3 text-center">${statusBadge}</td>
+                    <td class="px-3 py-3 text-slate-500">${last}</td>
+                    <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="adminResetPassword('${u.email || ""}','${u.username}')"
+                            class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium">
+                            รีเซ็ตรหัสผ่าน
+                        </button>
+                        ${!isSelf ? `
+                        <button onclick="adminToggleKick('${u.id}', ${!u.kicked}, '${u.username}')"
+                            class="px-2.5 py-1 rounded-lg ${u.kicked ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'bg-rose-50 hover:bg-rose-100 text-rose-700'} font-medium">
+                            ${u.kicked ? 'ปลดระงับ' : 'เตะออก'}
+                        </button>` : ''}
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function renderAdminLogs() {
+            const list = document.getElementById("adminLogsList");
+            if (!list) return;
+            if (adminActivityLogs.length === 0) {
+                list.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">ยังไม่มีประวัติการทำงาน</div>`;
+                return;
+            }
+            list.innerHTML = adminActivityLogs.map(log => {
+                const timeStr = log.ts ? new Date(log.ts).toLocaleString("th-TH") : "-";
+                return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span class="font-bold text-indigo-600">${log.user || "ระบบ"}</span>
+                        <span class="text-slate-700 ml-1">${log.action || ""}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">${timeStr}</span>
+                </div>`;
+            }).join("");
         }
 
         // ==========================================
@@ -1762,6 +1944,7 @@
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
             signInAnonymously,
+            sendPasswordResetEmail,
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1769,6 +1952,9 @@
             getFirestore,
             doc,
             setDoc,
+            addDoc,
+            deleteDoc,
+            getDocs,
             onSnapshot,
             collection
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1787,95 +1973,208 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const CLOUD_COLLECTION = "artifacts/daily-work-allocation/public/data/dailyLogs";
+        const USERS_COLLECTION = "artifacts/daily-work-allocation/public/data/users";
+        const ACTIVITY_COLLECTION = "artifacts/daily-work-allocation/public/data/activityLogs";
+        const SYSTEM_DOC = doc(db, "artifacts/daily-work-allocation/public/data/settings", "announcement");
 
         let unsubLogs = null;
+        let unsubUsers = null;
+        let unsubActivity = null;
+        let unsubSelf = null;
+        let unsubAnnounce = null;
         let isRemoteUpdating = false;
 
-        // Convert simple username to Firebase-compatible email format
         function toAuthEmail(username) {
-            const clean = username.trim().toLowerCase();
-            return clean.includes("@") ? clean : `${clean}@dailywork.local`;
+            const u = String(username || "").trim();
+            return u.includes("@") ? u : `${u.toLowerCase()}@dailywork.local`;
         }
 
-        function setSyncBadge(text, ok = true) {
-            const el = document.getElementById("syncStatusText");
-            if (el) el.textContent = text;
-            const badge = document.getElementById("syncBadge");
-            if (badge) {
-                badge.className = ok
-                    ? "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium"
-                    : "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium";
+        function parseCloudDoc(raw) {
+            if (!raw) return null;
+            if (typeof raw === "string") {
+                try { return ensureStateShape(JSON.parse(raw)); } catch (e) { return null; }
             }
-        }
-
-        function startCloudSync() {
-            if (unsubLogs) return;
-            const colRef = collection(db, CLOUD_COLLECTION);
-            unsubLogs = onSnapshot(colRef, (snapshot) => {
-                isRemoteUpdating = true;
-                let hasChanges = false;
-                snapshot.forEach((docSnap) => {
-                    let data = docSnap.data();
-                    if (!data) return;
-
-                    // Support legacy/wrapped Firestore document shapes
-                    if (typeof data.state === "string") {
-                        try { data = JSON.parse(data.state); } catch (e) {}
-                    } else if (data.state && typeof data.state === "object") {
-                        data = data.state;
-                    } else if (typeof data.data === "string") {
-                        try { data = JSON.parse(data.data); } catch (e) {}
-                    } else if (data.data && typeof data.data === "object") {
-                        data = data.data;
-                    }
-
-                    dailyLogs[docSnap.id] = ensureStateShape(data);
-                    hasChanges = true;
-                });
-                const today = getTodayKey();
-                if (dailyLogs[today]) {
-                    appState = ensureStateShape(dailyLogs[today]);
-                }
-                if (hasChanges) {
-                    try { localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(dailyLogs)); } catch (e) {}
-                    syncAllTeamInputs();
-                    if (activeTab === 5) renderSummaryTab();
-                    const histModal = document.getElementById("historyModal");
-                    if (histModal && !histModal.classList.contains("hidden") && !isHistoryEditing) {
-                        renderHistoryView();
-                    }
-                }
-                setSyncBadge("ซิงค์ Cloud แล้ว", true);
-                isRemoteUpdating = false;
-            }, (err) => {
-                console.warn("Firestore sync warning:", err);
-                setSyncBadge("โหมดออฟไลน์", false);
-            });
+            if (raw.teams) return ensureStateShape(raw);
+            if (raw.state) return parseCloudDoc(raw.state);
+            return ensureStateShape(raw);
         }
 
         async function pushDayToCloud(dateKey, stateObj) {
             if (!auth.currentUser || isRemoteUpdating) return;
             try {
-                const ref = doc(db, CLOUD_COLLECTION, dateKey);
-                await setDoc(ref, {
-                    teams: stateObj.teams,
-                    offerMatrix: stateObj.offerMatrix,
-                    matrix: stateObj.matrix,
+                await setDoc(doc(db, CLOUD_COLLECTION, dateKey), {
+                    ...cloneState(stateObj),
                     updatedAt: Date.now(),
-                    updatedBy: currentUser || auth.currentUser.email || "guest"
+                    updatedBy: currentUser || auth.currentUser.email || "user"
                 }, { merge: true });
-                setSyncBadge("ซิงค์ Cloud แล้ว", true);
-            } catch (err) {
-                console.warn("Cloud write error:", err);
-                setSyncBadge("บันทึกในเครื่อง", false);
-            }
+                const stEl = document.getElementById("syncStatusText");
+                if (stEl) stEl.textContent = "ซิงค์ Cloud แล้ว";
+            } catch (e) {}
+        }
+        window.pushDayToCloud = pushDayToCloud;
+
+        function startCloudSync() {
+            if (unsubLogs) return;
+            unsubLogs = onSnapshot(collection(db, CLOUD_COLLECTION), (snap) => {
+                isRemoteUpdating = true;
+                snap.forEach(docSnap => {
+                    const parsed = parseCloudDoc(docSnap.data());
+                    if (parsed) {
+                        dailyLogs[docSnap.id] = parsed;
+                    }
+                });
+                const today = getTodayKey();
+                if (dailyLogs[today]) {
+                    appState = ensureStateShape(dailyLogs[today]);
+                    syncAllTeamInputs();
+                    if (activeTab === 5) renderAllSummary();
+                }
+                try {
+                    localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(dailyLogs));
+                } catch (e) {}
+                const stEl = document.getElementById("syncStatusText");
+                if (stEl) stEl.textContent = "ซิงค์ Cloud แล้ว";
+                setTimeout(() => { isRemoteUpdating = false; }, 150);
+            }, () => {
+                const stEl = document.getElementById("syncStatusText");
+                if (stEl) stEl.textContent = "โหมดออฟไลน์";
+            });
         }
 
-        // Override saveAllData to also sync to Firestore
-        const _origSaveAllData = window.saveAllData;
-        window.saveAllData = function () {
-            if (_origSaveAllData) _origSaveAllData();
-            pushDayToCloud(getTodayKey(), appState);
+        async function logActivity(actionText) {
+            if (!auth.currentUser) return;
+            try {
+                await addDoc(collection(db, ACTIVITY_COLLECTION), {
+                    user: currentUser || auth.currentUser.email || "guest",
+                    action: actionText,
+                    ts: Date.now()
+                });
+            } catch (e) {}
+        }
+
+        async function registerUserPresence(user, username, online = true) {
+            if (!user) return;
+            try {
+                const ref = doc(db, USERS_COLLECTION, user.uid);
+                await setDoc(ref, {
+                    username: username || (user.isAnonymous ? "ผู้เยี่ยมชม" : (user.email || "").replace("@dailywork.local", "")),
+                    email: user.email || "-",
+                    online: online,
+                    lastSeen: Date.now()
+                }, { merge: true });
+
+                // Listen if admin kicks this user
+                if (unsubSelf) unsubSelf();
+                unsubSelf = onSnapshot(ref, (snap) => {
+                    const d = snap.data();
+                    if (d && d.kicked && !isAdminUser(currentUser)) {
+                        showToast("คุณถูกผู้ดูแลระบบเตะออกจากระบบ");
+                        window.logoutUser();
+                    }
+                }, () => {});
+            } catch (e) {}
+        }
+
+        function listenAnnouncement() {
+            if (unsubAnnounce) return;
+            unsubAnnounce = onSnapshot(SYSTEM_DOC, (snap) => {
+                const data = snap.data();
+                const banner = document.getElementById("announcementBanner");
+                const textEl = document.getElementById("announcementText");
+                const inp = document.getElementById("adminAnnounceInput");
+                if (data && data.message) {
+                    if (textEl) textEl.textContent = data.message;
+                    if (banner) banner.classList.remove("hidden");
+                    if (inp) inp.value = data.message;
+                } else {
+                    if (banner) banner.classList.add("hidden");
+                    if (inp) inp.value = "";
+                }
+            }, () => {});
+        }
+
+        window.loadAdminData = function () {
+            if (!isAdminUser(currentUser)) return;
+            if (!unsubUsers) {
+                unsubUsers = onSnapshot(collection(db, USERS_COLLECTION), (snap) => {
+                    adminUsersList = [];
+                    snap.forEach(d => adminUsersList.push({ id: d.id, ...d.data() }));
+                    adminUsersList.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+                    renderAdminUsers();
+                }, () => {});
+            }
+            if (!unsubActivity) {
+                unsubActivity = onSnapshot(collection(db, ACTIVITY_COLLECTION), (snap) => {
+                    adminActivityLogs = [];
+                    snap.forEach(d => adminActivityLogs.push({ id: d.id, ...d.data() }));
+                    adminActivityLogs.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                    adminActivityLogs = adminActivityLogs.slice(0, 100);
+                    renderAdminLogs();
+                }, () => {});
+            }
+        };
+
+        window.adminToggleKick = async function (uid, shouldKick, uname) {
+            if (!isAdminUser(currentUser)) return;
+            try {
+                await setDoc(doc(db, USERS_COLLECTION, uid), {
+                    kicked: shouldKick,
+                    online: shouldKick ? false : true
+                }, { merge: true });
+                await logActivity(`${shouldKick ? "ระงับสิทธิ์/เตะ" : "ปลดระงับ"}ผู้ใช้ ${uname}`);
+                showToast(`${shouldKick ? "เตะ" : "ปลดระงับ"} ${uname} เรียบร้อยแล้ว`);
+            } catch (err) {
+                showToast("ดำเนินการไม่สำเร็จ: " + err.message);
+            }
+        };
+
+        window.adminResetPassword = async function (email, uname) {
+            if (!isAdminUser(currentUser)) return;
+            if (!email || email === "-" || email.endsWith("@dailywork.local")) {
+                showToast(`บัญชี ${uname} ไม่ได้ใช้อีเมลจริง จึงไม่สามารถส่งลิงก์รีเซ็ตอัตโนมัติได้`);
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                await logActivity(`ส่งลิงก์รีเซ็ตรหัสผ่านให้ ${uname} (${email})`);
+                showToast(`ส่งลิงก์รีเซ็ตรหัสผ่านไปยัง ${email} เรียบร้อยแล้ว`);
+            } catch (err) {
+                showToast("ไม่สามารถส่งลิงก์รีเซ็ตได้: " + err.message);
+            }
+        };
+
+        window.clearAdminLogs = async function () {
+            if (!isAdminUser(currentUser)) return;
+            try {
+                const snap = await getDocs(collection(db, ACTIVITY_COLLECTION));
+                const jobs = [];
+                snap.forEach(d => jobs.push(deleteDoc(d.ref)));
+                await Promise.all(jobs);
+                showToast("ล้างประวัติการทำงานเรียบร้อยแล้ว");
+            } catch (e) {
+                showToast("ล้างประวัติไม่สำเร็จ");
+            }
+        };
+
+        window.saveAdminAnnouncement = async function () {
+            if (!isAdminUser(currentUser)) return;
+            const msg = document.getElementById("adminAnnounceInput").value.trim();
+            try {
+                await setDoc(SYSTEM_DOC, { message: msg, updatedAt: Date.now(), by: currentUser });
+                await logActivity(`ตั้งประกาศระบบ: "${msg}"`);
+                showToast("บันทึกประกาศระบบเรียบร้อยแล้ว");
+            } catch (e) {
+                showToast("บันทึกประกาศไม่สำเร็จ");
+            }
+        };
+
+        window.clearAdminAnnouncement = async function () {
+            if (!isAdminUser(currentUser)) return;
+            try {
+                await setDoc(SYSTEM_DOC, { message: "", updatedAt: Date.now(), by: currentUser });
+                await logActivity("ลบประกาศระบบ");
+                showToast("ลบประกาศระบบเรียบร้อยแล้ว");
+            } catch (e) {}
         };
 
         // Override saveHistoryEdit to also sync edited past date to Firestore
@@ -1915,13 +2214,18 @@
                     }
                     await createUserWithEmailAndPassword(auth, email, password);
                     completeLogin(username);
+                    await registerUserPresence(auth.currentUser, username, true);
+                    await logActivity("สมัครสมาชิกและเข้าสู่ระบบ");
                     showToast(`สมัครสมาชิกและเข้าสู่ระบบในชื่อ ${username} เรียบร้อยแล้ว`);
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
                     completeLogin(username);
+                    await registerUserPresence(auth.currentUser, username, true);
+                    await logActivity("เข้าสู่ระบบ");
                     showToast(`ยินดีต้อนรับ ${username}`);
                 }
                 startCloudSync();
+                listenAnnouncement();
             } catch (err) {
                 const code = err.code || "";
                 if (code === "auth/email-already-in-use") {
@@ -1943,7 +2247,10 @@
             try {
                 await signInAnonymously(auth);
                 completeLogin("ผู้เยี่ยมชม");
+                await registerUserPresence(auth.currentUser, "ผู้เยี่ยมชม", true);
+                await logActivity("เข้าสู่ระบบ (โหมดผู้เยี่ยมชม)");
                 startCloudSync();
+                listenAnnouncement();
                 showToast("เข้าสู่ระบบในโหมดผู้เยี่ยมชมเรียบร้อยแล้ว");
             } catch (err) {
                 completeLogin("ผู้เยี่ยมชม");
@@ -1954,10 +2261,14 @@
         // Override logoutUser to sign out from Firebase
         const _origLogout = window.logoutUser;
         window.logoutUser = async function () {
-            if (unsubLogs) {
-                unsubLogs();
-                unsubLogs = null;
+            if (auth.currentUser) {
+                await logActivity("ออกจากระบบ");
+                await registerUserPresence(auth.currentUser, currentUser, false);
             }
+            if (unsubLogs) { unsubLogs(); unsubLogs = null; }
+            if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+            if (unsubActivity) { unsubActivity(); unsubActivity = null; }
+            if (unsubSelf) { unsubSelf(); unsubSelf = null; }
             try { await signOut(auth); } catch (e) {}
             if (_origLogout) _origLogout();
         };
@@ -1969,7 +2280,9 @@
                     ? "ผู้เยี่ยมชม"
                     : (user.email ? user.email.replace("@dailywork.local", "") : "ผู้ใช้งาน");
                 completeLogin(display);
+                registerUserPresence(user, display, true);
                 startCloudSync();
+                listenAnnouncement();
             }
         });
     </script>
