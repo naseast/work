@@ -2142,6 +2142,24 @@
             }, () => {});
         }
 
+        function listenSelfKickStatus(user) {
+            if (!user) return;
+            if (unsubSelf) { unsubSelf(); unsubSelf = null; }
+            unsubSelf = onSnapshot(doc(db, USERS_COLLECTION, user.uid), async (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (data && data.kicked === true) {
+                    if (unsubSelf) { unsubSelf(); unsubSelf = null; }
+                    if (unsubLogs) { unsubLogs(); unsubLogs = null; }
+                    if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+                    if (unsubActivity) { unsubActivity(); unsubActivity = null; }
+                    try { await signOut(auth); } catch (e) {}
+                    if (_origLogout) _origLogout();
+                    showAuthError("บัญชีของคุณถูกผู้ดูแลระบบเตะออกจากระบบหรือระงับสิทธิ์ชั่วคราว");
+                }
+            }, () => {});
+        }
+
         window.loadAdminData = function () {
             if (!isAdminUser(currentUser)) return;
             if (!unsubUsers) {
@@ -2340,6 +2358,7 @@
                     await registerUserPresence(auth.currentUser, cleanUser, true);
                     await logActivity("สมัครสมาชิกใหม่");
                     showToast(`สมัครสมาชิกและเข้าสู่ระบบในชื่อ ${cleanUser} เรียบร้อยแล้ว`);
+                    listenSelfKickStatus(auth.currentUser);
                 } else {
                     const candidates = getCandidateAuthEmails(username);
                     let signedIn = false;
@@ -2372,6 +2391,7 @@
                             showToast(`ยินดีต้อนรับ ${cleanUser}`);
                             startCloudSync();
                             listenAnnouncement();
+                            listenSelfKickStatus(auth.currentUser);
                             return;
                         }
                         throw lastErr || new Error("ไม่พบบัญชีผู้ใช้งานนี้");
@@ -2381,6 +2401,7 @@
                     await registerUserPresence(auth.currentUser, cleanUser, true);
                     await logActivity("เข้าสู่ระบบ");
                     showToast(`ยินดีต้อนรับ ${cleanUser}`);
+                    listenSelfKickStatus(auth.currentUser);
                 }
                 startCloudSync();
                 listenAnnouncement();
@@ -2409,6 +2430,7 @@
                 await logActivity("เข้าสู่ระบบ (โหมดผู้เยี่ยมชม)");
                 startCloudSync();
                 listenAnnouncement();
+                listenSelfKickStatus(auth.currentUser);
                 showToast("เข้าสู่ระบบในโหมดผู้เยี่ยมชมเรียบร้อยแล้ว");
             } catch (err) {
                 completeLogin("ผู้เยี่ยมชม");
@@ -2441,6 +2463,7 @@
                 registerUserPresence(user, display, true);
                 startCloudSync();
                 listenAnnouncement();
+                listenSelfKickStatus(user);
             }
         });
     </script>
