@@ -676,8 +676,19 @@
 
         function isAdminUser(name) {
             if (!name) return false;
-            const clean = String(name).trim().toLowerCase().replace("@dailywork.local", "");
+            const clean = String(name).trim().toLowerCase()
+                .replace("@dailywork.local", "")
+                .replace("@work.app", "")
+                .replace("@dailywork.app", "");
             return ADMIN_USERNAMES.includes(clean);
+        }
+
+        function formatDisplayUsername(name) {
+            if (!name) return "ผู้ใช้งาน";
+            return String(name).trim()
+                .replace("@dailywork.local", "")
+                .replace("@work.app", "")
+                .replace("@dailywork.app", "");
         }
 
         // ==========================================
@@ -1989,10 +2000,20 @@
             return u.includes("@") ? u : `${u.toLowerCase()}@dailywork.local`;
         }
 
+        function getCandidateAuthEmails(username) {
+            const u = String(username || "").trim().toLowerCase();
+            if (u.includes("@")) return [u];
+            return [
+                `${u}@dailywork.local`,
+                `${u}@work.app`,
+                `${u}@dailywork.app`
+            ];
+        }
+
         function parseCloudDoc(raw) {
             if (!raw) return null;
             if (typeof raw === "string") {
-                try { return ensureStateShape(JSON.parse(raw)); } catch (e) { return null; }
+                try { return parseCloudDoc(JSON.parse(raw)); } catch (e) { return null; }
             }
             if (raw.teams) return ensureStateShape(raw);
             if (raw.state) return parseCloudDoc(raw.state);
@@ -2056,8 +2077,11 @@
             if (!user) return;
             try {
                 const ref = doc(db, USERS_COLLECTION, user.uid);
+                const cleanName = username
+                    ? formatDisplayUsername(username)
+                    : (user.isAnonymous ? "ผู้เยี่ยมชม" : formatDisplayUsername(user.email || ""));
                 await setDoc(ref, {
-                    username: username || (user.isAnonymous ? "ผู้เยี่ยมชม" : (user.email || "").replace("@dailywork.local", "")),
+                    username: cleanName,
                     email: user.email || "-",
                     online: online,
                     lastSeen: Date.now()
@@ -2218,11 +2242,28 @@
                     await logActivity("สมัครสมาชิกและเข้าสู่ระบบ");
                     showToast(`สมัครสมาชิกและเข้าสู่ระบบในชื่อ ${username} เรียบร้อยแล้ว`);
                 } else {
-                    await signInWithEmailAndPassword(auth, email, password);
-                    completeLogin(username);
-                    await registerUserPresence(auth.currentUser, username, true);
+                    const candidates = getCandidateAuthEmails(username);
+                    let signedIn = false;
+                    let lastErr = null;
+                    for (const candEmail of candidates) {
+                        try {
+                            await signInWithEmailAndPassword(auth, candEmail, password);
+                            signedIn = true;
+                            break;
+                        } catch (e) {
+                            lastErr = e;
+                            const c = e.code || "";
+                            if (c !== "auth/user-not-found" && c !== "auth/invalid-credential") {
+                                throw e;
+                            }
+                        }
+                    }
+                    if (!signedIn) throw lastErr;
+                    const cleanUser = formatDisplayUsername(username);
+                    completeLogin(cleanUser);
+                    await registerUserPresence(auth.currentUser, cleanUser, true);
                     await logActivity("เข้าสู่ระบบ");
-                    showToast(`ยินดีต้อนรับ ${username}`);
+                    showToast(`ยินดีต้อนรับ ${cleanUser}`);
                 }
                 startCloudSync();
                 listenAnnouncement();
@@ -2278,7 +2319,7 @@
             if (user) {
                 const display = user.isAnonymous
                     ? "ผู้เยี่ยมชม"
-                    : (user.email ? user.email.replace("@dailywork.local", "") : "ผู้ใช้งาน");
+                    : (user.email ? formatDisplayUsername(user.email) : "ผู้ใช้งาน");
                 completeLogin(display);
                 registerUserPresence(user, display, true);
                 startCloudSync();
