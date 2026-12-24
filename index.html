@@ -35,6 +35,11 @@
         .dark-mode .bg-white {
             background-color: #111827 !important;
         }
+        .dark-mode header,
+        .dark-mode .bg-white\/90 {
+            background-color: rgba(15, 23, 42, 0.92) !important;
+            border-color: #1f2937 !important;
+        }
         .dark-mode .bg-slate-50,
         .dark-mode .bg-slate-50\/80,
         .dark-mode .bg-slate-100 {
@@ -1781,7 +1786,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const CLOUD_COLLECTION = "dailyLogs";
+        const CLOUD_COLLECTION = "artifacts/daily-work-allocation/public/data/dailyLogs";
 
         let unsubLogs = null;
         let isRemoteUpdating = false;
