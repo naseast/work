@@ -1748,5 +1748,214 @@
             lucide.createIcons();
         });
     </script>
+
+    <!-- Firebase SDK Integration (Auth + Cloud Firestore) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signInAnonymously,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            onSnapshot,
+            collection
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD9tf003JaOk9P3qhD6O2GYFpT0I9f6E4I",
+            authDomain: "daily-work-allocation.firebaseapp.com",
+            projectId: "daily-work-allocation",
+            storageBucket: "daily-work-allocation.firebasestorage.app",
+            messagingSenderId: "697560501707",
+            appId: "1:697560501707:web:570b05b0c39871f66dba4e",
+            measurementId: "G-SQ378VFRVE"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const CLOUD_COLLECTION = "dailyLogs";
+
+        let unsubLogs = null;
+        let isRemoteUpdating = false;
+
+        // Convert simple username to Firebase-compatible email format
+        function toAuthEmail(username) {
+            const clean = username.trim().toLowerCase();
+            return clean.includes("@") ? clean : `${clean}@dailywork.local`;
+        }
+
+        function setSyncBadge(text, ok = true) {
+            const el = document.getElementById("syncStatusText");
+            if (el) el.textContent = text;
+            const badge = document.getElementById("syncBadge");
+            if (badge) {
+                badge.className = ok
+                    ? "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium"
+                    : "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium";
+            }
+        }
+
+        function startCloudSync() {
+            if (unsubLogs) return;
+            const colRef = collection(db, CLOUD_COLLECTION);
+            unsubLogs = onSnapshot(colRef, (snapshot) => {
+                isRemoteUpdating = true;
+                let hasChanges = false;
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data && data.teams) {
+                        dailyLogs[docSnap.id] = ensureStateShape(data);
+                        hasChanges = true;
+                    }
+                });
+                const today = getTodayKey();
+                if (dailyLogs[today]) {
+                    appState = ensureStateShape(dailyLogs[today]);
+                }
+                if (hasChanges) {
+                    try { localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(dailyLogs)); } catch (e) {}
+                    syncAllTeamInputs();
+                    if (activeTab === 5) renderSummaryTab();
+                    const histModal = document.getElementById("historyModal");
+                    if (histModal && !histModal.classList.contains("hidden") && !isHistoryEditing) {
+                        renderHistoryView();
+                    }
+                }
+                setSyncBadge("ซิงค์ Cloud แล้ว", true);
+                isRemoteUpdating = false;
+            }, (err) => {
+                console.warn("Firestore sync warning:", err);
+                setSyncBadge("โหมดออฟไลน์", false);
+            });
+        }
+
+        async function pushDayToCloud(dateKey, stateObj) {
+            if (!auth.currentUser || isRemoteUpdating) return;
+            try {
+                const ref = doc(db, CLOUD_COLLECTION, dateKey);
+                await setDoc(ref, {
+                    teams: stateObj.teams,
+                    offerMatrix: stateObj.offerMatrix,
+                    matrix: stateObj.matrix,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser || auth.currentUser.email || "guest"
+                }, { merge: true });
+                setSyncBadge("ซิงค์ Cloud แล้ว", true);
+            } catch (err) {
+                console.warn("Cloud write error:", err);
+                setSyncBadge("บันทึกในเครื่อง", false);
+            }
+        }
+
+        // Override saveAllData to also sync to Firestore
+        const _origSaveAllData = window.saveAllData;
+        window.saveAllData = function () {
+            if (_origSaveAllData) _origSaveAllData();
+            pushDayToCloud(getTodayKey(), appState);
+        };
+
+        // Override saveHistoryEdit to also sync edited past date to Firestore
+        const _origSaveHistoryEdit = window.saveHistoryEdit;
+        window.saveHistoryEdit = function () {
+            const targetDate = selectedHistoryDate;
+            if (_origSaveHistoryEdit) _origSaveHistoryEdit();
+            if (dailyLogs[targetDate]) {
+                pushDayToCloud(targetDate, dailyLogs[targetDate]);
+            }
+        };
+
+        // Override handleAuthSubmit to use Firebase Authentication
+        window.handleAuthSubmit = async function (event) {
+            event.preventDefault();
+            showAuthError("");
+
+            const username = document.getElementById("authUsername").value.trim();
+            const password = document.getElementById("authPassword").value;
+            const confirmPass = document.getElementById("authConfirmPassword").value;
+
+            if (username.length < 2) {
+                showAuthError("กรุณากรอกชื่อผู้ใช้งานอย่างน้อย 2 ตัวอักษร");
+                return;
+            }
+            if (password.length < 6) {
+                showAuthError("Firebase กำหนดให้รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+                return;
+            }
+
+            const email = toAuthEmail(username);
+            try {
+                if (authMode === "register") {
+                    if (password !== confirmPass) {
+                        showAuthError("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
+                        return;
+                    }
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    completeLogin(username);
+                    showToast(`สมัครสมาชิกและเข้าสู่ระบบในชื่อ ${username} เรียบร้อยแล้ว`);
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    completeLogin(username);
+                    showToast(`ยินดีต้อนรับ ${username}`);
+                }
+                startCloudSync();
+            } catch (err) {
+                const code = err.code || "";
+                if (code === "auth/email-already-in-use") {
+                    showAuthError("ชื่อผู้ใช้งานนี้ถูกใช้งานแล้ว กรุณาเข้าสู่ระบบ");
+                } else if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+                    showAuthError("ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง");
+                } else if (code === "auth/weak-password") {
+                    showAuthError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+                } else if (code === "auth/unauthorized-domain") {
+                    showAuthError("โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (เพิ่มใน Authorized domains)");
+                } else {
+                    showAuthError(`เกิดข้อผิดพลาด: ${err.message}`);
+                }
+            }
+        };
+
+        // Override loginAsGuest to use Firebase Anonymous Auth
+        window.loginAsGuest = async function () {
+            try {
+                await signInAnonymously(auth);
+                completeLogin("ผู้เยี่ยมชม");
+                startCloudSync();
+                showToast("เข้าสู่ระบบในโหมดผู้เยี่ยมชมเรียบร้อยแล้ว");
+            } catch (err) {
+                completeLogin("ผู้เยี่ยมชม");
+                showToast("เข้าสู่ระบบในโหมดออฟไลน์");
+            }
+        };
+
+        // Override logoutUser to sign out from Firebase
+        const _origLogout = window.logoutUser;
+        window.logoutUser = async function () {
+            if (unsubLogs) {
+                unsubLogs();
+                unsubLogs = null;
+            }
+            try { await signOut(auth); } catch (e) {}
+            if (_origLogout) _origLogout();
+        };
+
+        // Auto-restore Cloud session on page load
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                const display = user.isAnonymous
+                    ? "ผู้เยี่ยมชม"
+                    : (user.email ? user.email.replace("@dailywork.local", "") : "ผู้ใช้งาน");
+                completeLogin(display);
+                startCloudSync();
+            }
+        });
+    </script>
 </body>
 </html>
