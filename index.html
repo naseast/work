@@ -624,6 +624,8 @@
             const base = createEmptyState();
             if (!raw || typeof raw !== 'object') return base;
             TEAMS.forEach(t => {
+                const lowerKey = t.toLowerCase();
+                // รองรับโครงสร้างใหม่ (raw.teams.Car)
                 const srcTeam = raw.teams?.[t];
                 if (srcTeam) {
                     ['before', 'after'].forEach(sh => {
@@ -633,6 +635,16 @@
                             base.teams[t][sh].staff = Number(srcTeam[sh].staff || 0);
                         }
                     });
+                } else if (raw[lowerKey] && typeof raw[lowerKey] === 'object') {
+                    // รองรับโครงสร้างเก่าใน Firestore เช่น { car: { pendingBefore, newBefore, pendingAfter, newAfter, people } }
+                    const legacy = raw[lowerKey];
+                    base.teams[t].before.pending = Number(legacy.pendingBefore ?? legacy.pending ?? 0);
+                    base.teams[t].before.newCase = Number(legacy.newBefore ?? legacy.newCase ?? 0);
+                    base.teams[t].before.staff = Number(legacy.peopleBefore ?? legacy.people ?? legacy.staff ?? 0);
+
+                    base.teams[t].after.pending = Number(legacy.pendingAfter ?? 0);
+                    base.teams[t].after.newCase = Number(legacy.newAfter ?? 0);
+                    base.teams[t].after.staff = Number(legacy.peopleAfter ?? legacy.people ?? legacy.staff ?? 0);
                 }
                 TEAMS.forEach(t2 => {
                     if (t !== t2) {
