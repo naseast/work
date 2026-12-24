@@ -211,7 +211,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
                                 <i data-lucide="lock" class="w-4 h-4"></i>
                             </span>
-                            <input id="authPassword" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่านอย่างน้อย 6 ตัวอักษร"
+                            <input id="authPassword" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่านอย่างน้อย 4 ตัวอักษร"
                                 class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                             <button type="button" onclick="togglePasswordVisibility('authPassword', 'eyeIcon1')"
                                 class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
@@ -594,16 +594,17 @@
                 </div>
             </div>
 
-            <!-- Admin Body -->
-            <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+            <!-- Admin Modal Body (3 Panes) -->
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- Pane 1: Users List -->
                 <div id="adminPaneUsers" class="overflow-x-auto rounded-2xl border border-slate-200">
                     <table class="w-full text-xs text-left">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
-                                <th class="px-4 py-3">ชื่อผู้ใช้</th>
+                                <th class="px-4 py-3">ชื่อผู้ใช้งาน</th>
                                 <th class="px-3 py-3">อีเมล / บัญชี</th>
                                 <th class="px-3 py-3 text-center">สถานะ</th>
-                                <th class="px-3 py-3">ใช้งานล่าสุด</th>
+                                <th class="px-3 py-3">เข้าใช้งานล่าสุด</th>
                                 <th class="px-4 py-3 text-right">จัดการ</th>
                             </tr>
                         </thead>
@@ -611,22 +612,22 @@
                     </table>
                 </div>
 
+                <!-- Pane 2: Activity Logs -->
                 <div id="adminPaneLogs" class="hidden space-y-3">
                     <div class="flex items-center justify-between">
-                        <p class="text-xs text-slate-500">บันทึกกิจกรรมล่าสุดของผู้ใช้งานในระบบ</p>
-                        <button onclick="clearAdminLogs()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium">
+                        <p class="text-xs text-slate-500">ประวัติการเข้าสู่ระบบและกิจกรรมล่าสุด (Real-time)</p>
+                        <button onclick="clearAdminLogs()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium border border-rose-200">
                             ล้างประวัติ
                         </button>
                     </div>
-                    <div id="adminLogsList" class="space-y-2"></div>
+                    <div id="adminLogsList" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
                 </div>
 
-                <div id="adminPaneAnnounce" class="hidden space-y-4 max-w-xl">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">ข้อความประกาศบนหน้าหลัก</label>
-                        <input id="adminAnnounceInput" type="text" placeholder="เช่น แจ้งปิดปรับปรุงระบบ หรือกำหนดส่งยอด..."
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900" />
-                    </div>
+                <!-- Pane 3: System Announcement -->
+                <div id="adminPaneAnnounce" class="hidden space-y-3">
+                    <label class="block text-xs font-semibold text-slate-700">ข้อความประกาศถึงผู้ใช้งานทุกคน</label>
+                    <input id="adminAnnounceInput" type="text" placeholder="พิมพ์ข้อความประกาศที่ต้องการแสดงด้านบน..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                     <div class="flex items-center gap-2">
                         <button onclick="saveAdminAnnouncement()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
                             บันทึกประกาศ
@@ -807,6 +808,7 @@
 
             const today = getTodayKey();
             if (!dailyLogs[today]) {
+                // Inherit people count from latest saved day if available
                 const dates = Object.keys(dailyLogs).sort();
                 const latest = dates.length > 0 ? dailyLogs[dates[dates.length - 1]] : null;
                 dailyLogs[today] = createEmptyDayState(latest?.teams || null);
@@ -881,7 +883,7 @@
         }
 
         // ==========================================
-        // 4.5 Authentication (Local Fallback + Complete Login)
+        // 4.5 Authentication (Login / Register)
         // ==========================================
         function loadUsersMap() {
             try {
@@ -901,7 +903,6 @@
         function showAuthError(msg) {
             const box = document.getElementById("authErrorBox");
             const txt = document.getElementById("authErrorMsg");
-            if (!box || !txt) return;
             if (!msg) {
                 box.classList.add("hidden");
                 txt.textContent = "";
@@ -909,7 +910,6 @@
                 txt.textContent = msg;
                 box.classList.remove("hidden");
             }
-            lucide.createIcons();
         }
 
         function switchAuthMode(mode) {
@@ -947,32 +947,6 @@
             lucide.createIcons();
         }
 
-        function handleLocalFallbackAuth(username, password, confirmPass) {
-            const key = formatDisplayUsername(username).toLowerCase();
-            const users = loadUsersMap();
-
-            if (authMode === "register") {
-                if (password !== confirmPass) {
-                    showAuthError("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
-                    return;
-                }
-                users[key] = { username: formatDisplayUsername(username), password, createdAt: Date.now() };
-                saveUsersMap(users);
-                completeLogin(formatDisplayUsername(username));
-                showToast(`สมัครสมาชิกและเข้าสู่ระบบในชื่อ ${formatDisplayUsername(username)} เรียบร้อยแล้ว`);
-            } else {
-                const record = users[key];
-                if (record && record.password === password) {
-                    completeLogin(record.username);
-                    showToast(`ยินดีต้อนรับ ${record.username}`);
-                    return;
-                }
-                // Allow direct sign-in for named accounts if offline/unregistered on Firebase
-                completeLogin(formatDisplayUsername(username));
-                showToast(`ยินดีต้อนรับ ${formatDisplayUsername(username)}`);
-            }
-        }
-
         function handleAuthSubmit(event) {
             event.preventDefault();
             showAuthError("");
@@ -985,11 +959,40 @@
                 showAuthError("กรุณากรอกชื่อผู้ใช้งานอย่างน้อย 2 ตัวอักษร");
                 return;
             }
-            if (password.length < 6) {
-                showAuthError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+            if (password.length < 4) {
+                showAuthError("กรุณากรอกรหัสผ่านอย่างน้อย 4 ตัวอักษร");
                 return;
             }
-            handleLocalFallbackAuth(username, password, confirmPass);
+
+            const key = username.toLowerCase();
+            const users = loadUsersMap();
+
+            if (authMode === "register") {
+                if (password !== confirmPass) {
+                    showAuthError("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
+                    return;
+                }
+                if (users[key]) {
+                    showAuthError("ชื่อผู้ใช้งานนี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่นหรือเข้าสู่ระบบ");
+                    return;
+                }
+                users[key] = { username, password, createdAt: Date.now() };
+                saveUsersMap(users);
+                completeLogin(username);
+                showToast(`สมัครสมาชิกและเข้าสู่ระบบในชื่อ ${username} เรียบร้อยแล้ว`);
+            } else {
+                const record = users[key];
+                if (!record) {
+                    showAuthError("ไม่พบบัญชีผู้ใช้งานนี้ กรุณาสมัครสมาชิกก่อน");
+                    return;
+                }
+                if (record.password !== password) {
+                    showAuthError("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
+                    return;
+                }
+                completeLogin(record.username);
+                showToast(`ยินดีต้อนรับ ${record.username}`);
+            }
         }
 
         function loginAsGuest() {
@@ -998,21 +1001,20 @@
         }
 
         function completeLogin(username) {
-            const cleanName = formatDisplayUsername(username);
-            currentUser = cleanName;
+            currentUser = username;
             try {
-                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ username: cleanName }));
+                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ username }));
             } catch (e) {}
-            const nameEl = document.getElementById("currentUserName");
-            if (nameEl) nameEl.textContent = cleanName;
+            document.getElementById("currentUserName").textContent = username;
             document.getElementById("authScreen").classList.add("hidden");
             document.getElementById("appShell").classList.remove("hidden");
             document.getElementById("authForm").reset();
             showAuthError("");
 
+            // Show or hide Admin button strictly based on username
             const adminBtn = document.getElementById("adminPanelBtn");
             if (adminBtn) {
-                if (isAdminUser(cleanName)) {
+                if (isAdminUser(username)) {
                     adminBtn.classList.remove("hidden");
                 } else {
                     adminBtn.classList.add("hidden");
@@ -1877,7 +1879,6 @@
             Object.keys(tabs).forEach(k => {
                 const btn = document.getElementById(tabs[k]);
                 const pane = document.getElementById(panes[k]);
-                if (!btn || !pane) return;
                 if (k === tab) {
                     btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white";
                     pane.classList.remove("hidden");
@@ -1919,7 +1920,7 @@
                     <td class="px-3 py-3 text-center">${statusBadge}</td>
                     <td class="px-3 py-3 text-slate-500">${last}</td>
                     <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                        <button onclick="adminOpenResetForUser('${u.id}','${u.username}')"
+                        <button onclick="adminResetPassword('${u.id}','${u.email || ""}','${u.username}')"
                             class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium">
                             รีเซ็ตรหัสผ่าน
                         </button>
@@ -1989,6 +1990,7 @@
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
             signInAnonymously,
+            sendPasswordResetEmail,
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2000,10 +2002,7 @@
             deleteDoc,
             getDocs,
             onSnapshot,
-            collection,
-            query,
-            orderBy,
-            limit
+            collection
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -2027,8 +2026,14 @@
         let unsubLogs = null;
         let unsubUsers = null;
         let unsubActivity = null;
+        let unsubSelf = null;
         let unsubAnnounce = null;
         let isRemoteUpdating = false;
+
+        function toAuthEmail(username) {
+            const u = String(username || "").trim();
+            return u.includes("@") ? u : `${u.toLowerCase()}@dailywork.local`;
+        }
 
         function getCandidateAuthEmails(username) {
             const u = String(username || "").trim().toLowerCase();
@@ -2092,56 +2097,6 @@
             });
         }
 
-        function listenAnnouncement() {
-            if (unsubAnnounce) return;
-            unsubAnnounce = onSnapshot(SYSTEM_DOC, (snap) => {
-                const banner = document.getElementById("announcementBanner");
-                const txt = document.getElementById("announcementText");
-                const inp = document.getElementById("adminAnnounceInput");
-                const msg = snap.exists() ? (snap.data().message || "").trim() : "";
-                if (inp && document.activeElement !== inp) inp.value = msg;
-                if (banner && txt) {
-                    if (msg) {
-                        txt.textContent = msg;
-                        banner.classList.remove("hidden");
-                    } else {
-                        txt.textContent = "";
-                        banner.classList.add("hidden");
-                    }
-                }
-            }, () => {});
-        }
-
-        window.loadAdminData = function () {
-            if (!isAdminUser(currentUser)) return;
-            if (!unsubUsers) {
-                unsubUsers = onSnapshot(collection(db, USERS_COLLECTION), (snap) => {
-                    const list = [];
-                    snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                    list.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-                    adminUsersList = list;
-                    renderAdminUsers();
-                }, () => {});
-            }
-            if (!unsubActivity) {
-                const qAct = query(collection(db, ACTIVITY_COLLECTION), orderBy("ts", "desc"), limit(80));
-                unsubActivity = onSnapshot(qAct, (snap) => {
-                    const logs = [];
-                    snap.forEach(d => logs.push(d.data()));
-                    adminActivityLogs = logs;
-                    renderAdminLogs();
-                }, () => {
-                    unsubActivity = onSnapshot(collection(db, ACTIVITY_COLLECTION), (snap) => {
-                        const logs = [];
-                        snap.forEach(d => logs.push(d.data()));
-                        logs.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-                        adminActivityLogs = logs.slice(0, 80);
-                        renderAdminLogs();
-                    }, () => {});
-                });
-            }
-        };
-
         async function logActivity(actionText) {
             if (!auth.currentUser) return;
             try {
@@ -2153,7 +2108,7 @@
             } catch (e) {}
         }
 
-        async function registerUserPresence(user, username, online = true, extraFields = {}) {
+        async function registerUserPresence(user, username, online = true) {
             if (!user) return;
             try {
                 const ref = doc(db, USERS_COLLECTION, user.uid);
@@ -2164,23 +2119,67 @@
                     username: cleanName,
                     email: user.email || "-",
                     online: online,
-                    lastSeen: Date.now(),
-                    ...extraFields
+                    lastSeen: Date.now()
                 }, { merge: true });
             } catch (e) {}
         }
 
-        window.adminOpenResetForUser = function (uid, uname) {
+        function listenAnnouncement() {
+            if (unsubAnnounce) return;
+            unsubAnnounce = onSnapshot(SYSTEM_DOC, (snap) => {
+                const banner = document.getElementById("announcementBanner");
+                const txt = document.getElementById("announcementText");
+                if (!banner || !txt) return;
+                const msg = snap.exists() ? (snap.data()?.message || "").trim() : "";
+                if (msg) {
+                    txt.textContent = msg;
+                    banner.classList.remove("hidden");
+                    const inp = document.getElementById("adminAnnounceInput");
+                    if (inp && document.activeElement !== inp) inp.value = msg;
+                } else {
+                    banner.classList.add("hidden");
+                }
+            }, () => {});
+        }
+
+        window.loadAdminData = function () {
             if (!isAdminUser(currentUser)) return;
-            document.getElementById("adminResetPassUid").value = uid || "";
-            document.getElementById("adminResetPassUsername").value = uname || "";
-            document.getElementById("adminResetPassTarget").textContent = `ผู้ใช้: ${uname}`;
-            document.getElementById("adminResetPassUsernameWrap").classList.add("hidden");
-            document.getElementById("adminResetPassInput").value = "";
-            const m = document.getElementById("adminResetPassModal");
-            m.classList.remove("hidden");
-            m.classList.add("flex");
-            lucide.createIcons();
+            if (!unsubUsers) {
+                unsubUsers = onSnapshot(collection(db, USERS_COLLECTION), (snap) => {
+                    const arr = [];
+                    snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                    arr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+                    adminUsersList = arr;
+                    renderAdminUsers();
+                }, () => {});
+            }
+            if (!unsubActivity) {
+                unsubActivity = onSnapshot(collection(db, ACTIVITY_COLLECTION), (snap) => {
+                    const arr = [];
+                    snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                    arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                    adminActivityLogs = arr.slice(0, 100);
+                    renderAdminLogs();
+                }, () => {});
+            }
+        };
+
+        window.adminResetPassword = async function (uid, email, uname) {
+            if (!isAdminUser(currentUser)) return;
+            const isFakeEmail = !email || email === "-" || email.endsWith("@dailywork.local") || email.endsWith("@work.app") || email.endsWith("@dailywork.app");
+            if (isFakeEmail) {
+                // Open modal to set temporary password directly in Firestore
+                document.getElementById("adminResetPassUid").value = uid;
+                document.getElementById("adminResetPassUsername").value = uname;
+                document.getElementById("adminResetPassTarget").textContent = `ผู้ใช้: ${uname}`;
+                document.getElementById("adminResetPassUsernameWrap").classList.add("hidden");
+                document.getElementById("adminResetPassInput").value = "";
+                const m = document.getElementById("adminResetPassModal");
+                m.classList.remove("hidden");
+                m.classList.add("flex");
+                lucide.createIcons();
+                return;
+            }
         };
 
         window.openAdminManualResetModal = function () {
@@ -2223,15 +2222,12 @@
                 return;
             }
             try {
-                const payload = {
+                await setDoc(doc(db, USERS_COLLECTION, uid), {
                     username: uname,
+                    email: isManual ? `${uname.toLowerCase()}@work.app` : (undefined),
                     tempPassword: newPass,
                     tempPasswordUpdatedAt: Date.now()
-                };
-                if (isManual) {
-                    payload.email = `${uname.toLowerCase()}@dailywork.local`;
-                }
-                await setDoc(doc(db, USERS_COLLECTION, uid), payload, { merge: true });
+                }, { merge: true });
                 await logActivity(`ตั้งรหัสผ่านชั่วคราวใหม่ให้ ${uname}`);
                 window.closeAdminResetPassModal();
                 showToast(`ตั้งรหัสผ่านใหม่ให้ ${uname} เรียบร้อยแล้ว`);
@@ -2251,6 +2247,21 @@
                 showToast(`${shouldKick ? "เตะ" : "ปลดระงับ"} ${uname} เรียบร้อยแล้ว`);
             } catch (err) {
                 showToast("ดำเนินการไม่สำเร็จ: " + err.message);
+            }
+        };
+
+        window.adminResetPassword = async function (email, uname) {
+            if (!isAdminUser(currentUser)) return;
+            if (!email || email === "-" || email.endsWith("@dailywork.local")) {
+                showToast(`บัญชี ${uname} ไม่ได้ใช้อีเมลจริง จึงไม่สามารถส่งลิงก์รีเซ็ตอัตโนมัติได้`);
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                await logActivity(`ส่งลิงก์รีเซ็ตรหัสผ่านให้ ${uname} (${email})`);
+                showToast(`ส่งลิงก์รีเซ็ตรหัสผ่านไปยัง ${email} เรียบร้อยแล้ว`);
+            } catch (err) {
+                showToast("ไม่สามารถส่งลิงก์รีเซ็ตได้: " + err.message);
             }
         };
 
@@ -2288,6 +2299,7 @@
             } catch (e) {}
         };
 
+        // Override saveHistoryEdit to also sync edited past date to Firestore
         const _origSaveHistoryEdit = window.saveHistoryEdit;
         window.saveHistoryEdit = function () {
             const targetDate = selectedHistoryDate;
@@ -2297,38 +2309,7 @@
             }
         };
 
-        async function checkTempPasswordAndLogin(username, password) {
-            try {
-                const snap = await getDocs(collection(db, USERS_COLLECTION));
-                let matchedTemp = null;
-                snap.forEach(d => {
-                    const data = d.data();
-                    if (
-                        data &&
-                        formatDisplayUsername(data.username).toLowerCase() === formatDisplayUsername(username).toLowerCase() &&
-                        data.tempPassword &&
-                        data.tempPassword === password
-                    ) {
-                        matchedTemp = { id: d.id, ...data };
-                    }
-                });
-                if (matchedTemp) {
-                    try {
-                        await signInAnonymously(auth);
-                    } catch (e) {}
-                    const cleanUser = formatDisplayUsername(matchedTemp.username);
-                    completeLogin(cleanUser);
-                    await registerUserPresence(auth.currentUser, cleanUser, true, { tempPassword: "" });
-                    await logActivity(`เข้าสู่ระบบด้วยรหัสผ่านที่ Admin รีเซ็ตให้ (${cleanUser})`);
-                    showToast(`ยินดีต้อนรับ ${cleanUser}`);
-                    startCloudSync();
-                    listenAnnouncement();
-                    return true;
-                }
-            } catch (e) {}
-            return false;
-        }
-
+        // Override handleAuthSubmit to use Firebase Authentication
         window.handleAuthSubmit = async function (event) {
             event.preventDefault();
             showAuthError("");
@@ -2342,66 +2323,84 @@
                 return;
             }
             if (password.length < 6) {
-                showAuthError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+                showAuthError("Firebase กำหนดให้รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
                 return;
             }
 
-            const candidates = getCandidateAuthEmails(username);
-            const cleanUser = formatDisplayUsername(username);
-
+            const email = toAuthEmail(username);
             try {
                 if (authMode === "register") {
                     if (password !== confirmPass) {
                         showAuthError("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
                         return;
                     }
-                    await createUserWithEmailAndPassword(auth, candidates[0], password);
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    const cleanUser = formatDisplayUsername(username);
                     completeLogin(cleanUser);
                     await registerUserPresence(auth.currentUser, cleanUser, true);
-                    await logActivity("สมัครสมาชิกและเข้าสู่ระบบ");
+                    await logActivity("สมัครสมาชิกใหม่");
                     showToast(`สมัครสมาชิกและเข้าสู่ระบบในชื่อ ${cleanUser} เรียบร้อยแล้ว`);
-                    startCloudSync();
-                    listenAnnouncement();
-                    return;
-                }
-
-                let signedIn = false;
-                let lastErr = null;
-                for (const em of candidates) {
-                    try {
-                        await signInWithEmailAndPassword(auth, em, password);
-                        signedIn = true;
-                        break;
-                    } catch (err) {
-                        lastErr = err;
-                        if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+                } else {
+                    const candidates = getCandidateAuthEmails(username);
+                    let signedIn = false;
+                    let lastErr = null;
+                    for (const candidateEmail of candidates) {
+                        try {
+                            await signInWithEmailAndPassword(auth, candidateEmail, password);
+                            signedIn = true;
                             break;
+                        } catch (e) {
+                            lastErr = e;
                         }
                     }
-                }
-
-                if (signedIn) {
+                    if (!signedIn) {
+                        // Fallback: check if Admin set a temporary password for this username in Firestore
+                        const snap = await getDocs(collection(db, USERS_COLLECTION));
+                        let matchedTemp = null;
+                        snap.forEach(d => {
+                            const data = d.data();
+                            if (data && formatDisplayUsername(data.username).toLowerCase() === username.toLowerCase() && data.tempPassword === password) {
+                                matchedTemp = { id: d.id, ...data };
+                            }
+                        });
+                        if (matchedTemp) {
+                            await signInAnonymously(auth);
+                            const cleanUser = formatDisplayUsername(matchedTemp.username);
+                            completeLogin(cleanUser);
+                            await registerUserPresence(auth.currentUser, cleanUser, true);
+                            await logActivity(`เข้าสู่ระบบด้วยรหัสผ่านที่ Admin รีเซ็ตให้ (${cleanUser})`);
+                            showToast(`ยินดีต้อนรับ ${cleanUser}`);
+                            startCloudSync();
+                            listenAnnouncement();
+                            return;
+                        }
+                        throw lastErr || new Error("ไม่พบบัญชีผู้ใช้งานนี้");
+                    }
+                    const cleanUser = formatDisplayUsername(username);
                     completeLogin(cleanUser);
                     await registerUserPresence(auth.currentUser, cleanUser, true);
                     await logActivity("เข้าสู่ระบบ");
                     showToast(`ยินดีต้อนรับ ${cleanUser}`);
-                    startCloudSync();
-                    listenAnnouncement();
-                    return;
                 }
-
-                const usedTemp = await checkTempPasswordAndLogin(username, password);
-                if (usedTemp) return;
-
-                // Fallback to local/direct login if Firebase auth provider is not enabled yet
-                handleLocalFallbackAuth(username, password, confirmPass);
+                startCloudSync();
+                listenAnnouncement();
             } catch (err) {
-                const usedTemp = await checkTempPasswordAndLogin(username, password);
-                if (usedTemp) return;
-                handleLocalFallbackAuth(username, password, confirmPass);
+                const code = err.code || "";
+                if (code === "auth/email-already-in-use") {
+                    showAuthError("ชื่อผู้ใช้งานนี้ถูกใช้งานแล้ว กรุณาเข้าสู่ระบบ");
+                } else if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+                    showAuthError("ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง");
+                } else if (code === "auth/weak-password") {
+                    showAuthError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+                } else if (code === "auth/unauthorized-domain") {
+                    showAuthError("โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (เพิ่มใน Authorized domains)");
+                } else {
+                    showAuthError(`เกิดข้อผิดพลาด: ${err.message}`);
+                }
             }
         };
 
+        // Override loginAsGuest to use Firebase Anonymous Auth
         window.loginAsGuest = async function () {
             try {
                 await signInAnonymously(auth);
@@ -2413,10 +2412,11 @@
                 showToast("เข้าสู่ระบบในโหมดผู้เยี่ยมชมเรียบร้อยแล้ว");
             } catch (err) {
                 completeLogin("ผู้เยี่ยมชม");
-                showToast("เข้าสู่ระบบในโหมดผู้เยี่ยมชมเรียบร้อยแล้ว");
+                showToast("เข้าสู่ระบบในโหมดออฟไลน์");
             }
         };
 
+        // Override logoutUser to sign out from Firebase
         const _origLogout = window.logoutUser;
         window.logoutUser = async function () {
             if (auth.currentUser) {
@@ -2426,22 +2426,17 @@
             if (unsubLogs) { unsubLogs(); unsubLogs = null; }
             if (unsubUsers) { unsubUsers(); unsubUsers = null; }
             if (unsubActivity) { unsubActivity(); unsubActivity = null; }
-            if (unsubAnnounce) { unsubAnnounce(); unsubAnnounce = null; }
+            if (unsubSelf) { unsubSelf(); unsubSelf = null; }
             try { await signOut(auth); } catch (e) {}
             if (_origLogout) _origLogout();
         };
 
+        // Auto-restore Cloud session on page load
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                const savedSession = (() => {
-                    try { return JSON.parse(localStorage.getItem(STORAGE_KEY_SESSION) || "null"); }
-                    catch (e) { return null; }
-                })();
-                const display = savedSession?.username
-                    ? formatDisplayUsername(savedSession.username)
-                    : (user.isAnonymous
-                        ? "ผู้เยี่ยมชม"
-                        : (user.email ? formatDisplayUsername(user.email) : "ผู้ใช้งาน"));
+                const display = user.isAnonymous
+                    ? "ผู้เยี่ยมชม"
+                    : (user.email ? formatDisplayUsername(user.email) : "ผู้ใช้งาน");
                 completeLogin(display);
                 registerUserPresence(user, display, true);
                 startCloudSync();
