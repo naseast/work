@@ -627,7 +627,17 @@
                 const lowerKey = t.toLowerCase();
                 // รองรับโครงสร้างใหม่ (raw.teams.Car)
                 const srcTeam = raw.teams?.[t];
-                if (srcTeam) {
+                const legacy = (raw[lowerKey] && typeof raw[lowerKey] === 'object') ? raw[lowerKey] : null;
+                const srcHasData = srcTeam && (
+                    Number(srcTeam.before?.pending || 0) > 0 ||
+                    Number(srcTeam.before?.newCase || 0) > 0 ||
+                    Number(srcTeam.before?.staff || 0) > 0 ||
+                    Number(srcTeam.after?.pending || 0) > 0 ||
+                    Number(srcTeam.after?.newCase || 0) > 0 ||
+                    Number(srcTeam.after?.staff || 0) > 0
+                );
+
+                if (srcTeam && srcHasData) {
                     ['before', 'after'].forEach(sh => {
                         if (srcTeam[sh]) {
                             base.teams[t][sh].pending = Number(srcTeam[sh].pending || 0);
@@ -635,9 +645,8 @@
                             base.teams[t][sh].staff = Number(srcTeam[sh].staff || 0);
                         }
                     });
-                } else if (raw[lowerKey] && typeof raw[lowerKey] === 'object') {
+                } else if (legacy) {
                     // รองรับโครงสร้างเก่าใน Firestore เช่น { car: { pendingBefore, newBefore, pendingAfter, newAfter, people } }
-                    const legacy = raw[lowerKey];
                     base.teams[t].before.pending = Number(legacy.pendingBefore ?? legacy.pending ?? 0);
                     base.teams[t].before.newCase = Number(legacy.newBefore ?? legacy.newCase ?? 0);
                     base.teams[t].before.staff = Number(legacy.peopleBefore ?? legacy.people ?? legacy.staff ?? 0);
@@ -645,6 +654,14 @@
                     base.teams[t].after.pending = Number(legacy.pendingAfter ?? 0);
                     base.teams[t].after.newCase = Number(legacy.newAfter ?? 0);
                     base.teams[t].after.staff = Number(legacy.peopleAfter ?? legacy.people ?? legacy.staff ?? 0);
+                } else if (srcTeam) {
+                    ['before', 'after'].forEach(sh => {
+                        if (srcTeam[sh]) {
+                            base.teams[t][sh].pending = Number(srcTeam[sh].pending || 0);
+                            base.teams[t][sh].newCase = Number(srcTeam[sh].newCase || 0);
+                            base.teams[t][sh].staff = Number(srcTeam[sh].staff || 0);
+                        }
+                    });
                 }
                 TEAMS.forEach(t2 => {
                     if (t !== t2) {
