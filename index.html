@@ -2148,7 +2148,7 @@
             unsubSelf = onSnapshot(doc(db, USERS_COLLECTION, user.uid), async (snap) => {
                 if (!snap.exists()) return;
                 const data = snap.data();
-                if (data && data.kicked === true) {
+                if (data && data.kicked === true && currentUser) {
                     if (unsubSelf) { unsubSelf(); unsubSelf = null; }
                     if (unsubLogs) { unsubLogs(); unsubLogs = null; }
                     if (unsubUsers) { unsubUsers(); unsubUsers = null; }
@@ -2258,8 +2258,8 @@
             if (!isAdminUser(currentUser)) return;
             try {
                 await setDoc(doc(db, USERS_COLLECTION, uid), {
-                    kicked: shouldKick,
-                    online: shouldKick ? false : true
+                    kicked: Boolean(shouldKick),
+                    online: shouldKick ? false : false
                 }, { merge: true });
                 await logActivity(`${shouldKick ? "ระงับสิทธิ์/เตะ" : "ปลดระงับ"}ผู้ใช้ ${uname}`);
                 showToast(`${shouldKick ? "เตะ" : "ปลดระงับ"} ${uname} เรียบร้อยแล้ว`);
