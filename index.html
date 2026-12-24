@@ -1113,13 +1113,35 @@
             if (historyDate === todayKey) { appState = ensureStateShape(dailyLogs[historyDate]); syncAllTeamInputs(); renderAllSummaries(); }
             saveLocalBackup();
             if (window.pushDayToCloud) window.pushDayToCloud(historyDate, dailyLogs[historyDate]);
+            renderHistoryModal();
+        }
+        function updateHistoryOfferVal(fromT, toT, val) {
+            if (!dailyLogs[historyDate]) return;
+            if (!dailyLogs[historyDate].offers) dailyLogs[historyDate].offers = createEmptyState().offers;
+            if (!dailyLogs[historyDate].offers[fromT]) dailyLogs[historyDate].offers[fromT] = {};
+            dailyLogs[historyDate].offers[fromT][toT] = Math.max(0, Number(val || 0));
+            if (historyDate === todayKey) { appState = ensureStateShape(dailyLogs[historyDate]); syncAllTeamInputs(); renderAllSummaries(); }
+            saveLocalBackup();
+            if (window.pushDayToCloud) window.pushDayToCloud(historyDate, dailyLogs[historyDate]);
+        }
+        function updateHistoryMatrixVal(fromT, toT, val) {
+            if (!dailyLogs[historyDate]) return;
+            if (!dailyLogs[historyDate].matrix) dailyLogs[historyDate].matrix = createEmptyState().matrix;
+            if (!dailyLogs[historyDate].matrix[fromT]) dailyLogs[historyDate].matrix[fromT] = {};
+            dailyLogs[historyDate].matrix[fromT][toT] = Math.max(0, Number(val || 0));
+            if (historyDate === todayKey) { appState = ensureStateShape(dailyLogs[historyDate]); syncAllTeamInputs(); renderAllSummaries(); }
+            saveLocalBackup();
+            if (window.pushDayToCloud) window.pushDayToCloud(historyDate, dailyLogs[historyDate]);
+            renderHistoryModal();
         }
         function renderHistoryModal() {
             document.getElementById('historyDateLabel').textContent = formatThaiDate(historyDate);
             const chips = document.getElementById('historyDateChips');
             const keys = Object.keys(dailyLogs).sort().reverse();
-            chips.innerHTML = keys.map(k => `<button type="button" onclick="onHistoryDateChange('${k}');document.getElementById('historyDatePicker').value='${k}';"
-                class="px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 ${k === historyDate ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${k}</button>`).join('');
+            chips.innerHTML = keys.length
+                ? keys.map(k => `<button type="button" onclick="onHistoryDateChange('${k}');document.getElementById('historyDatePicker').value='${k}';"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 ${k === historyDate ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${k}</button>`).join('')
+                : `<span class="text-xs text-slate-400">กำลังโหลดรายการวันที่...</span>`;
 
             const body = document.getElementById('historyBody');
             const log = dailyLogs[historyDate];
@@ -1132,17 +1154,19 @@
             }
             const data = ensureStateShape(log);
             const shiftLabel = historyShift === 'before' ? 'ก่อน 17:00 น.' : 'หลัง 17:00 น.';
+            let sumP = 0, sumN = 0, sumAll = 0, sumSt = 0;
             let rowsHtml = TEAMS.map(t => {
                 const s = data.teams[t][historyShift];
                 const tot = s.pending + s.newCase;
                 const avg = s.staff > 0 ? Math.ceil(s.newCase / s.staff) : 0;
+                sumP += s.pending; sumN += s.newCase; sumAll += tot; sumSt += s.staff;
                 if (historyEditMode) {
                     return `<tr>
                         <td class="px-4 py-3 font-bold">${t}</td>
-                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${s.pending}" oninput="updateHistoryVal('${t}','pending',this.value)" class="w-16 py-1 text-center rounded-lg border border-slate-200"></td>
-                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${s.newCase}" oninput="updateHistoryVal('${t}','newCase',this.value)" class="w-16 py-1 text-center rounded-lg border border-slate-200"></td>
+                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${s.pending}" onchange="updateHistoryVal('${t}','pending',this.value)" class="w-16 py-1 text-center rounded-lg border border-slate-200"></td>
+                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${s.newCase}" onchange="updateHistoryVal('${t}','newCase',this.value)" class="w-16 py-1 text-center rounded-lg border border-slate-200"></td>
                         <td class="px-4 py-3 text-center font-bold">${tot}</td>
-                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${s.staff}" oninput="updateHistoryVal('${t}','staff',this.value)" class="w-16 py-1 text-center rounded-lg border border-slate-200"></td>
+                        <td class="px-2 py-2 text-center"><input type="number" min="0" value="${s.staff}" onchange="updateHistoryVal('${t}','staff',this.value)" class="w-16 py-1 text-center rounded-lg border border-slate-200"></td>
                         <td class="px-4 py-3 text-center font-bold text-emerald-600">${avg}</td>
                     </tr>`;
                 }
@@ -1155,31 +1179,116 @@
                     <td class="px-4 py-3 text-center font-bold text-emerald-600">${avg}</td>
                 </tr>`;
             }).join('');
+            const avgTot = sumSt > 0 ? Math.ceil(sumN / sumSt) : 0;
 
+            // 2) Offer Summary Rows
             const offerRows = [];
             TEAMS.forEach(f => {
                 const det = [];
                 let sum = 0;
                 TEAMS.forEach(to => {
-                    if (f !== to && data.offers[f][to] > 0) { det.push(`ช่วย ${to} ${data.offers[f][to]} เคส`); sum += data.offers[f][to]; }
+                    if (f !== to) {
+                        const val = Number(data.offers[f]?.[to] || 0);
+                        if (historyEditMode) {
+                            det.push(`<label class="inline-flex items-center gap-1 mr-2 mb-1 text-xs"><span>ช่วย ${to}</span><input type="number" min="0" value="${val || ''}" onchange="updateHistoryOfferVal('${f}','${to}',this.value)" class="w-12 py-0.5 text-center rounded border border-rose-200"></label>`);
+                            sum += val;
+                        } else if (val > 0) {
+                            det.push(`ช่วย ${to} ${val} เคส`);
+                            sum += val;
+                        }
+                    }
                 });
-                if (sum > 0) offerRows.push(`<tr><td class="px-4 py-2.5 font-bold">${f}</td><td class="px-4 py-2.5 text-slate-600">${det.join(', ')}</td><td class="px-4 py-2.5 text-right font-bold text-rose-600">รวม ${String(sum).padStart(2,'0')} เคส</td></tr>`);
+                if (historyEditMode || sum > 0) {
+                    offerRows.push(`<tr>
+                        <td class="px-4 py-2.5 font-bold"><span class="px-2.5 py-1 rounded-xl text-xs ${TEAM_COLORS[f].badge}">${f}</span></td>
+                        <td class="px-4 py-2.5 text-slate-600">${historyEditMode ? det.join('') : det.join(', ')}</td>
+                        <td class="px-4 py-2.5 text-right font-bold text-rose-600">รวม ${String(sum).padStart(2,'0')} เคส</td>
+                    </tr>`);
+                }
             });
+
+            // 3) Matrix Rows
+            const matColTotals = { Car: 0, M: 0, Land: 0, T4: 0, T3: 0 };
+            let matGrandTotal = 0;
+            const matrixRows = TEAMS.map(fromT => {
+                let rowSum = 0;
+                const cells = TEAMS.map(toT => {
+                    if (fromT === toT) return `<td class="px-3 py-2.5 text-slate-300">-</td>`;
+                    const val = Number(data.matrix[fromT]?.[toT] || 0);
+                    rowSum += val;
+                    matColTotals[toT] += val;
+                    matGrandTotal += val;
+                    if (historyEditMode) {
+                        return `<td class="px-2 py-2"><input type="number" min="0" value="${val || ''}" onchange="updateHistoryMatrixVal('${fromT}','${toT}',this.value)" class="w-12 py-1 text-center rounded-lg border border-emerald-200 text-xs font-semibold"></td>`;
+                    }
+                    return `<td class="px-3 py-2.5 font-medium ${val > 0 ? 'text-emerald-600 font-bold' : 'text-slate-400'}">${val}</td>`;
+                }).join('');
+                return `<tr>
+                    <td class="px-4 py-2.5 text-left font-bold"><span class="px-2.5 py-1 rounded-xl text-xs ${TEAM_COLORS[fromT].badge}">${fromT}</span></td>
+                    ${cells}
+                    <td class="px-4 py-2.5 font-bold text-emerald-600">${rowSum}</td>
+                </tr>`;
+            }).join('');
 
             body.innerHTML = `<div id="historyCaptureArea" class="space-y-5">
                 <div class="rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="px-4 py-3 bg-slate-50 font-bold text-sm border-b border-slate-200">สรุปแจกงานประจำวัน (${shiftLabel})</div>
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
-                            <tr><th class="px-4 py-2.5">ทีม</th><th class="px-4 py-2.5 text-center">Pending</th><th class="px-4 py-2.5 text-center">New</th><th class="px-4 py-2.5 text-center">รวมสุทธิ</th><th class="px-4 py-2.5 text-center">จำนวนคน</th><th class="px-4 py-2.5 text-center">เคสใหม่/คน</th></tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
-                    </table>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
+                                <tr><th class="px-4 py-2.5">ทีม</th><th class="px-4 py-2.5 text-center">Pending</th><th class="px-4 py-2.5 text-center">New</th><th class="px-4 py-2.5 text-center">รวมสุทธิ</th><th class="px-4 py-2.5 text-center">จำนวนคน</th><th class="px-4 py-2.5 text-center">เคสใหม่/คน</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+                            <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                                <tr>
+                                    <td class="px-4 py-2.5">รวมทั้งหมด</td>
+                                    <td class="px-4 py-2.5 text-center">${sumP}</td>
+                                    <td class="px-4 py-2.5 text-center text-indigo-600">${sumN}</td>
+                                    <td class="px-4 py-2.5 text-center">${sumAll}</td>
+                                    <td class="px-4 py-2.5 text-center">${sumSt}</td>
+                                    <td class="px-4 py-2.5 text-center text-emerald-600">${avgTot}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
-                ${offerRows.length ? `<div class="rounded-2xl border border-slate-200 overflow-hidden">
+
+                <div class="rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="px-4 py-3 bg-slate-50 font-bold text-sm border-b border-slate-200">สรุปการเสนอตัวช่วยทีมอื่น</div>
-                    <table class="w-full text-sm text-left"><tbody class="divide-y divide-slate-100">${offerRows.join('')}</tbody></table>
-                </div>` : ''}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
+                                <tr><th class="px-4 py-2.5">ทีมที่เสนอช่วย</th><th class="px-4 py-2.5">รายละเอียดการเสนอช่วย</th><th class="px-4 py-2.5 text-right text-rose-600">รวมเคส</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${offerRows.length ? offerRows.join('') : `<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">ยังไม่มีรายการเสนอตัวช่วยทีมอื่น</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-50 font-bold text-sm border-b border-slate-200">Matrix การช่วยงานข้ามทีม</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-center">
+                            <thead class="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-2.5 text-left">ทีมที่ช่วย \\ ทีมที่รับ</th>
+                                    ${TEAMS.map(t => `<th class="px-3 py-2.5">${t}</th>`).join('')}
+                                    <th class="px-4 py-2.5 text-emerald-600">รวมช่วยออก</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">${matrixRows}</tbody>
+                            <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                                <tr>
+                                    <td class="px-4 py-2.5 text-left">รวมรับช่วย</td>
+                                    ${TEAMS.map(t => `<td class="px-3 py-2.5">${matColTotals[t]}</td>`).join('')}
+                                    <td class="px-4 py-2.5 text-emerald-600">${matGrandTotal}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
             </div>`;
         }
         function copyHistorySummaryText() {
@@ -1355,6 +1464,10 @@
                     appState = ensureStateShape(dailyLogs[todayKey]);
                     syncAllTeamInputs();
                     renderAllSummaries();
+                }
+                const histModal = document.getElementById('historyModal');
+                if (histModal && !histModal.classList.contains('hidden')) {
+                    renderHistoryModal();
                 }
                 saveLocalBackup();
             }, () => {});
