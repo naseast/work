@@ -25,6 +25,49 @@
             font-family: 'Inter', 'Noto Sans Thai', sans-serif;
             background-color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode header,
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-100,
+        body.dark-mode .bg-slate-100\/80,
+        body.dark-mode .bg-slate-100\/60 {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .text-slate-900,
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-slate-700 {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-600,
+        body.dark-mode .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode input {
+            background-color: #0f172a !important;
+            border-color: #475569 !important;
+            color: #f8fafc !important;
+        }
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-slate-100 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #334155 !important;
+        }
+        body.dark-mode tr:hover {
+            background-color: #33415540 !important;
         }
         .clean-scroll::-webkit-scrollbar {
             height: 4px;
@@ -153,6 +196,10 @@
                         <i data-lucide="user" class="w-3.5 h-3.5"></i>
                         <span id="userDisplayName"></span>
                     </span>
+                    <button id="themeToggleBtn" onclick="toggleTheme()" title="เปลี่ยนธีม Dark / Light"
+                        class="p-2 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-600 text-slate-600 transition border border-slate-200">
+                        <i data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
                     <button onclick="openHistoryModal()" title="ดูประวัติย้อนหลัง"
                         class="p-2 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 transition border border-slate-200">
                         <i data-lucide="history" class="w-4 h-4"></i>
@@ -520,14 +567,24 @@
 
             <div class="p-5 overflow-y-auto clean-scroll space-y-4 flex-1">
                 <div class="flex items-center justify-between flex-wrap gap-3">
-                    <div class="flex items-center gap-2">
-                        <label for="historyDateSelect" class="text-xs font-semibold text-slate-700">เลือกวันที่:</label>
-                        <select id="historyDateSelect" onchange="onHistoryDateChange(this.value)"
-                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500">
-                            <option value="">กำลังโหลด...</option>
-                        </select>
+                    <!-- Day-by-Day Date Navigator -->
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button onclick="stepHistoryDate(-1)" title="วันก่อนหน้า"
+                            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <input id="historyDatePicker" type="date" onchange="onHistoryDateChange(this.value)"
+                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500">
+                        <button onclick="stepHistoryDate(1)" title="วันถัดไป"
+                            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="jumpToHistoryToday()"
+                            class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                            วันนี้
+                        </button>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-1 gap-1">
                             <button id="histRoundBeforeBtn" onclick="setHistoryRound('before')"
                                 class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">
@@ -548,10 +605,34 @@
                             <i data-lucide="image" class="w-3.5 h-3.5"></i>
                             <span>รูปภาพ</span>
                         </button>
+                        <button id="historyEditToggleBtn" onclick="toggleHistoryEditMode()"
+                            class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            <span>แก้ไขข้อมูล</span>
+                        </button>
+                        <button id="historySaveBtn" onclick="saveHistoryEdits()"
+                            class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>บันทึก</span>
+                        </button>
                     </div>
                 </div>
 
+                <!-- Quick Clickable Saved Dates Strip -->
+                <div class="flex items-center gap-2 overflow-x-auto clean-scroll pb-1">
+                    <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">วันที่มีบันทึก:</span>
+                    <div id="historyDateChips" class="flex items-center gap-1.5"></div>
+                </div>
+
                 <div id="historyCaptureArea" class="space-y-4 bg-white p-1 rounded-2xl">
+                <!-- Active History Date Banner -->
+                <div class="px-3.5 py-2 rounded-2xl bg-slate-900 text-white flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                        <i data-lucide="calendar" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="historyActiveDateLabel">กำลังโหลด...</span>
+                    </div>
+                    <span id="historyActiveRoundLabel" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-100">รอบก่อน 17:00 น.</span>
+                </div>
                 <!-- History Summary Table -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto">
@@ -669,6 +750,7 @@
         const STORAGE_KEY = "dwa_state_v2";
         const DATE_KEY = "dwa_date_v2";
         const LOGS_STORAGE_KEY = "dwa_daily_logs_v1";
+        const THEME_KEY = "dwa_theme_v1";
         const TEAMS = [
             { id: 0, name: "Car", color: "orange" },
             { id: 1, name: "M", color: "blue" },
@@ -680,6 +762,8 @@
         let currentTab = 0; // Default: Car
         let summaryRound = "before";
         let historyRound = "before";
+        let isHistoryEditing = false;
+        let historyEditDraft = null;
         let cachedLogs = {};
         let selectedHistoryDate = "";
         let authMode = "login";
@@ -788,6 +872,26 @@
                 badge.className = "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200";
                 dot.classList.add("bg-rose-500");
             }
+        }
+
+        // Theme Toggle (Light / Dark Mode)
+        function applyTheme(theme) {
+            const isDark = theme === "dark";
+            document.body.classList.toggle("dark-mode", isDark);
+            const btn = document.getElementById("themeToggleBtn");
+            if (btn) {
+                btn.innerHTML = isDark
+                    ? `<i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>`
+                    : `<i data-lucide="moon" class="w-4 h-4"></i>`;
+            }
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+            applyTheme(next);
+            showToast(next === "dark" ? "เปลี่ยนเป็นโหมดมืด (Dark Mode)" : "เปลี่ยนเป็นโหมดสว่าง (Light Mode)");
         }
 
         // Firestore Serialization
@@ -1616,7 +1720,7 @@
                 const netTotal = getTeamAllocatedTotal(idx, summaryRound);
                 const people = toNum(t.people);
                 const perPerson = calcRoundUp(newVal, people);
-                return `ทีม ${team.name} มีงาน Pending ${pendingVal} เคส และ New ${newVal} เคส รวมสุทธิ ${netTotal} เคส (กำลังคน ${people} คน แจกเคสใหม่คนละ ${perPerson} เคส)`;
+                return `ทีม ${team.name} มีปริมาณงาน Pending ${pendingVal} เคส และงาน New ${newVal} เคส รวมจำนวนสุทธิ ${netTotal} เคส (ผู้ปฏิบัติงาน ${people} คน จัดสรรเคสใหม่เฉลี่ยคนละ ${perPerson} เคส)`;
             });
 
             const helpParts = [];
@@ -1625,18 +1729,18 @@
                     if (fromTeam.id === toTeam.id) return;
                     const totalCases = toNum(state.matrix[fromTeam.id][toTeam.id]);
                     if (totalCases > 0) {
-                        helpParts.push(`${fromTeam.name} ช่วย ${toTeam.name} รวม ${String(totalCases).padStart(2, "0")} เคส`);
+                        helpParts.push(`ทีม ${fromTeam.name} สนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
                     }
                 });
             });
 
-            let paragraph = `สรุปการจัดสรรแจกงานประจำวัน${formatDisplayDate()} รอบ${roundLabel} โดย${teamParts.join(", ")}`;
+            let paragraph = `รายงานสรุปการจัดสรรงานประจำวัน${formatDisplayDate()} รอบ${roundLabel} มีรายละเอียดดังนี้ ${teamParts.join(" / ")}`;
             if (helpParts.length > 0) {
-                paragraph += ` ส่วนการช่วยงานข้ามทีมมีรายการดังนี้: ${helpParts.join(", ")} ครับ`;
+                paragraph += ` สำหรับการสนับสนุนงานข้ามทีม มีรายละเอียดดังนี้ ${helpParts.join(", ")}`;
             } else {
-                paragraph += ` และไม่มีรายการช่วยงานข้ามทีมครับ`;
+                paragraph += ` ทั้งนี้ ไม่มีรายการสนับสนุนงานข้ามทีม`;
             }
-            copyTextToClipboard(paragraph, "คัดลอกสรุปส่งงาน (แบบย่อหน้า) เรียบร้อยแล้ว");
+            copyTextToClipboard(paragraph, "คัดลอกรายงานสรุป (ทางการ) เรียบร้อยแล้ว");
         }
 
         function copyOfferSummary() {
@@ -1646,14 +1750,14 @@
                     if (fromTeam.id === toTeam.id) return;
                     const totalCases = toNum((state.offerMatrix || [])[fromTeam.id]?.[toTeam.id]);
                     if (totalCases > 0) {
-                        helpParts.push(`${fromTeam.name} เสนอช่วย ${toTeam.name} รวม ${String(totalCases).padStart(2, "0")} เคส`);
+                        helpParts.push(`ทีม ${fromTeam.name} เสนอสนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
                     }
                 });
             });
             const paragraph = helpParts.length > 0
-                ? `สรุปการเสนอตัวช่วยทีมอื่นประจำวัน${formatDisplayDate()} มีรายการดังนี้: ${helpParts.join(", ")} ครับ`
-                : `สรุปการเสนอตัวช่วยทีมอื่นประจำวัน${formatDisplayDate()} ยังไม่มีรายการเสนอตัวช่วยทีมอื่น (รวม 00 เคส) ครับ`;
-            copyTextToClipboard(paragraph, "คัดลอกสรุปการเสนอช่วย (แบบย่อหน้า) เรียบร้อยแล้ว");
+                ? `รายงานสรุปการเสนอสนับสนุนงานข้ามทีมประจำวัน${formatDisplayDate()} มีรายละเอียดดังนี้ ${helpParts.join(", ")}`
+                : `รายงานสรุปการเสนอสนับสนุนงานข้ามทีมประจำวัน${formatDisplayDate()} ไม่มีรายการเสนอสนับสนุนงานข้ามทีม (รวม 00 เคส)`;
+            copyTextToClipboard(paragraph, "คัดลอกรายงานสรุปการเสนอสนับสนุน (ทางการ) เรียบร้อยแล้ว");
         }
 
         function copyMatrixSummary() {
@@ -1663,15 +1767,15 @@
                     if (fromTeam.id === toTeam.id) return;
                     const totalCases = toNum(state.matrix[fromTeam.id][toTeam.id]);
                     if (totalCases > 0) {
-                        helpParts.push(`${fromTeam.name} ช่วย ${toTeam.name} รวม ${String(totalCases).padStart(2, "0")} เคส`);
+                        helpParts.push(`ทีม ${fromTeam.name} สนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
                     }
                 });
             });
 
             const paragraph = helpParts.length > 0
-                ? `สรุปการช่วยงานข้ามทีมประจำวัน${formatDisplayDate()} มีรายการดังนี้: ${helpParts.join(", ")} ครับ`
-                : `สรุปการช่วยงานข้ามทีมประจำวัน${formatDisplayDate()} ยังไม่มีรายการช่วยงานข้ามทีม (รวม 00 เคส) ครับ`;
-            copyTextToClipboard(paragraph, "คัดลอกสรุปการช่วยงาน (แบบย่อหน้า) เรียบร้อยแล้ว");
+                ? `รายงานสรุปการสนับสนุนงานข้ามทีมประจำวัน${formatDisplayDate()} มีรายละเอียดดังนี้ ${helpParts.join(", ")}`
+                : `รายงานสรุปการสนับสนุนงานข้ามทีมประจำวัน${formatDisplayDate()} ไม่มีรายการสนับสนุนงานข้ามทีม (รวม 00 เคส)`;
+            copyTextToClipboard(paragraph, "คัดลอกรายงานสรุปการสนับสนุนงาน (ทางการ) เรียบร้อยแล้ว");
         }
 
         function openResetModal() {
@@ -1751,22 +1855,17 @@
         async function openHistoryModal() {
             const modal = document.getElementById("historyModal");
             if (modal) modal.classList.remove("hidden");
-            const select = document.getElementById("historyDateSelect");
-            if (select) select.innerHTML = `<option value="">กำลังโหลดประวัติ...</option>`;
+            const chips = document.getElementById("historyDateChips");
+            if (chips) chips.innerHTML = `<span class="text-xs text-slate-400">กำลังโหลด...</span>`;
             if (typeof lucide !== "undefined") lucide.createIcons();
 
             await loadDailyLogs();
             const dates = Object.keys(cachedLogs).sort().reverse();
-            if (select) {
-                if (dates.length === 0) {
-                    select.innerHTML = `<option value="">ยังไม่มีประวัติ</option>`;
-                    selectedHistoryDate = "";
-                } else {
-                    select.innerHTML = dates.map((d) => `<option value="${d}">${formatThaiDateKey(d)}</option>`).join("");
-                    selectedHistoryDate = dates[0];
-                    select.value = selectedHistoryDate;
-                }
-            }
+            selectedHistoryDate = dates.length > 0 ? dates[0] : getTodayKey();
+            const picker = document.getElementById("historyDatePicker");
+            if (picker) picker.value = selectedHistoryDate;
+
+            renderHistoryDateChips();
             renderHistoryView();
         }
 
@@ -1775,9 +1874,145 @@
             if (modal) modal.classList.add("hidden");
         }
 
+        function shiftDateKey(dateKey, deltaDays) {
+            const base = dateKey || getTodayKey();
+            const [y, m, d] = base.split("-").map(Number);
+            const dt = new Date(y, (m || 1) - 1, d || 1);
+            dt.setDate(dt.getDate() + deltaDays);
+            const ny = dt.getFullYear();
+            const nm = String(dt.getMonth() + 1).padStart(2, "0");
+            const nd = String(dt.getDate()).padStart(2, "0");
+            return `${ny}-${nm}-${nd}`;
+        }
+
+        function stepHistoryDate(deltaDays) {
+            const nextDate = shiftDateKey(selectedHistoryDate, deltaDays);
+            onHistoryDateChange(nextDate);
+        }
+
+        function jumpToHistoryToday() {
+            onHistoryDateChange(getTodayKey());
+        }
+
+        function renderHistoryDateChips() {
+            const container = document.getElementById("historyDateChips");
+            if (!container) return;
+            const dates = Object.keys(cachedLogs).sort().reverse();
+            if (dates.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400">ยังไม่มีข้อมูล</span>`;
+                return;
+            }
+            container.innerHTML = dates.map((d) => {
+                const isActive = d === selectedHistoryDate;
+                return `
+                    <button onclick="onHistoryDateChange('${d}')"
+                        class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
+                            isActive
+                                ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                        }">
+                        ${formatThaiDateKey(d)}
+                    </button>
+                `;
+            }).join("");
+        }
+
         function onHistoryDateChange(dateKey) {
+            if (!dateKey) return;
             selectedHistoryDate = dateKey;
+            isHistoryEditing = false;
+            historyEditDraft = null;
+            updateHistoryEditButtons();
+            const picker = document.getElementById("historyDatePicker");
+            if (picker && picker.value !== dateKey) picker.value = dateKey;
+            renderHistoryDateChips();
             renderHistoryView();
+        }
+
+        function updateHistoryEditButtons() {
+            const editBtn = document.getElementById("historyEditToggleBtn");
+            const saveBtn = document.getElementById("historySaveBtn");
+            if (!editBtn || !saveBtn) return;
+            if (isHistoryEditing) {
+                editBtn.innerHTML = `<i data-lucide="x" class="w-3.5 h-3.5"></i><span>ยกเลิก</span>`;
+                editBtn.className = "px-3 py-1.5 rounded-xl bg-slate-500 hover:bg-slate-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5";
+                saveBtn.classList.remove("hidden");
+            } else {
+                editBtn.innerHTML = `<i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>แก้ไขข้อมูล</span>`;
+                editBtn.className = "px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5";
+                saveBtn.classList.add("hidden");
+            }
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+
+        function toggleHistoryEditMode() {
+            if (!isHistoryEditing) {
+                const logItem = cachedLogs[selectedHistoryDate];
+                const parsed = deserializeRemote(logItem);
+                historyEditDraft = parsed ? JSON.parse(JSON.stringify(parsed)) : getDefaultState();
+                isHistoryEditing = true;
+            } else {
+                isHistoryEditing = false;
+                historyEditDraft = null;
+            }
+            updateHistoryEditButtons();
+            renderHistoryView();
+        }
+
+        function onHistoryDraftFieldChange(idx, field, value) {
+            if (!historyEditDraft) return;
+            historyEditDraft.teams[idx][field] = toNum(value);
+            renderHistoryView();
+        }
+
+        function onHistoryDraftMatrixChange(fromIdx, toIdx, value) {
+            if (!historyEditDraft) return;
+            if (!Array.isArray(historyEditDraft.matrix)) {
+                historyEditDraft.matrix = Array.from({ length: 5 }, () => Array(5).fill(0));
+            }
+            historyEditDraft.matrix[fromIdx][toIdx] = toNum(value);
+            renderHistoryView();
+        }
+
+        async function saveHistoryEdits() {
+            if (!historyEditDraft || !selectedHistoryDate) return;
+            const payload = {
+                dateKey: selectedHistoryDate,
+                teamsJson: JSON.stringify(historyEditDraft.teams),
+                matrixJson: JSON.stringify(historyEditDraft.matrix),
+                offerMatrixJson: JSON.stringify(historyEditDraft.offerMatrix || Array.from({ length: 5 }, () => Array(5).fill(0))),
+                updatedAt: Date.now()
+            };
+            cachedLogs[selectedHistoryDate] = payload;
+            saveLocalLog(selectedHistoryDate, historyEditDraft);
+
+            if (auth.currentUser) {
+                try {
+                    await setDoc(doc(dailyLogsColRef, selectedHistoryDate), payload);
+                    if (selectedHistoryDate === getTodayKey()) {
+                        state = JSON.parse(JSON.stringify(historyEditDraft));
+                        await setDoc(stateDocRef, payload);
+                        syncCarTab();
+                        syncOtherTeamsValues();
+                        syncOfferTabValues();
+                        if (currentTab === 5) {
+                            renderSummaryTable();
+                            syncMatrixValues();
+                            renderOfferSummaryTable();
+                        }
+                    }
+                } catch (e) {
+                    showToast("บันทึกขึ้น Cloud ไม่สำเร็จ");
+                    return;
+                }
+            }
+
+            isHistoryEditing = false;
+            historyEditDraft = null;
+            updateHistoryEditButtons();
+            renderHistoryDateChips();
+            renderHistoryView();
+            showToast(`บันทึกข้อมูลวันที่ ${formatThaiDateKey(selectedHistoryDate)} เรียบร้อยแล้ว`);
         }
 
         function setHistoryRound(round) {
@@ -1801,12 +2036,18 @@
             const offBody = document.getElementById("historyOfferBody");
             const matBody = document.getElementById("historyMatrixBody");
             const matFoot = document.getElementById("historyMatrixFoot");
+            const dateLabel = document.getElementById("historyActiveDateLabel");
+            const roundLabelEl = document.getElementById("historyActiveRoundLabel");
             if (!sumBody || !offBody) return;
 
-            const logItem = cachedLogs[selectedHistoryDate];
-            const parsed = deserializeRemote(logItem);
+            if (dateLabel) dateLabel.textContent = formatThaiDateKey(selectedHistoryDate) || "ไม่ระบุวันที่";
+            if (roundLabelEl) roundLabelEl.textContent = historyRound === "before" ? "รอบก่อน 17:00 น." : "รอบหลัง 17:00 น.";
+
+            const parsed = isHistoryEditing && historyEditDraft
+                ? historyEditDraft
+                : deserializeRemote(cachedLogs[selectedHistoryDate]);
             if (!parsed) {
-                sumBody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-400">ไม่มีข้อมูลสำหรับวันที่เลือก</td></tr>`;
+                sumBody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-400">ยังไม่มีข้อมูลบันทึกสำหรับวันที่ ${formatThaiDateKey(selectedHistoryDate)}</td></tr>`;
                 offBody.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-center text-xs text-slate-400">ไม่มีรายการเสนอช่วย</td></tr>`;
                 if (matBody) matBody.innerHTML = `<tr><td colspan="7" class="px-4 py-4 text-center text-xs text-slate-400">ไม่มีข้อมูล Matrix</td></tr>`;
                 if (matFoot) matFoot.innerHTML = "";
@@ -1816,11 +2057,25 @@
             sumBody.innerHTML = [0, 1, 2, 3, 4].map((idx) => {
                 const team = TEAMS[idx];
                 const t = parsed.teams[idx] || {};
-                const pendingVal = historyRound === "before" ? toNum(t.pending) : toNum(t.pending17);
-                const newVal = historyRound === "before" ? toNum(t.newBefore) : toNum(t.new17);
+                const pendingField = historyRound === "before" ? "pending" : "pending17";
+                const newField = historyRound === "before" ? "newBefore" : "new17";
+                const pendingVal = toNum(t[pendingField]);
+                const newVal = toNum(t[newField]);
                 const netTotal = pendingVal + newVal;
                 const people = toNum(t.people);
                 const perPerson = calcRoundUp(newVal, people);
+                if (isHistoryEditing) {
+                    return `
+                        <tr class="bg-amber-50/30">
+                            <td class="px-3 py-2 font-bold text-slate-900">${team.name}</td>
+                            <td class="px-2 py-1.5 text-right"><input type="number" min="0" value="${pendingVal}" onchange="onHistoryDraftFieldChange(${idx}, '${pendingField}', this.value)" class="w-16 text-right bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs font-bold"></td>
+                            <td class="px-2 py-1.5 text-right"><input type="number" min="0" value="${newVal}" onchange="onHistoryDraftFieldChange(${idx}, '${newField}', this.value)" class="w-16 text-right bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs font-bold"></td>
+                            <td class="px-3 py-2 text-right font-bold text-slate-900">${netTotal}</td>
+                            <td class="px-2 py-1.5 text-right"><input type="number" min="0" value="${people}" onchange="onHistoryDraftFieldChange(${idx}, 'people', this.value)" class="w-14 text-right bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs font-bold"></td>
+                            <td class="px-3 py-2 text-right font-extrabold text-indigo-700">${perPerson}</td>
+                        </tr>
+                    `;
+                }
                 return `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="px-3 py-2.5 font-bold text-slate-900">${team.name}</td>
@@ -1871,6 +2126,9 @@
                         rowTotal += val;
                         colTotals[toIdx] += val;
                         grandTotal += val;
+                        if (isHistoryEditing) {
+                            return `<td class="px-1 py-1"><input type="number" min="0" value="${val}" onchange="onHistoryDraftMatrixChange(${fromIdx}, ${toIdx}, this.value)" class="w-12 text-center bg-white border border-amber-300 rounded-lg px-1 py-1 text-xs font-bold"></td>`;
+                        }
                         return `<td class="px-2 py-2 font-bold ${val > 0 ? 'text-indigo-700 bg-indigo-50/40' : 'text-slate-400'}">${val}</td>`;
                     }).join("");
                     return `
@@ -1908,7 +2166,7 @@
                 const netTotal = pendingVal + newVal;
                 const people = toNum(t.people);
                 const perPerson = calcRoundUp(newVal, people);
-                return `ทีม ${team.name} มีงาน Pending ${pendingVal} เคส และ New ${newVal} เคส รวมสุทธิ ${netTotal} เคส (กำลังคน ${people} คน แจกเคสใหม่คนละ ${perPerson} เคส)`;
+                return `ทีม ${team.name} มีปริมาณงาน Pending ${pendingVal} เคส และงาน New ${newVal} เคส รวมจำนวนสุทธิ ${netTotal} เคส (ผู้ปฏิบัติงาน ${people} คน จัดสรรเคสใหม่เฉลี่ยคนละ ${perPerson} เคส)`;
             });
 
             const helpParts = [];
@@ -1917,18 +2175,18 @@
                     if (fromTeam.id === toTeam.id) return;
                     const totalCases = toNum(((parsed.matrix || [])[fromTeam.id] || [])[toTeam.id]);
                     if (totalCases > 0) {
-                        helpParts.push(`${fromTeam.name} ช่วย ${toTeam.name} รวม ${String(totalCases).padStart(2, "0")} เคส`);
+                        helpParts.push(`ทีม ${fromTeam.name} สนับสนุนทีม ${toTeam.name} จำนวน ${String(totalCases).padStart(2, "0")} เคส`);
                     }
                 });
             });
 
-            let paragraph = `สรุปการจัดสรรแจกงานประจำวันที่ ${formatThaiDateKey(selectedHistoryDate)} รอบ${roundLabel} โดย${teamParts.join(", ")}`;
+            let paragraph = `รายงานสรุปการจัดสรรงานประจำวันที่ ${formatThaiDateKey(selectedHistoryDate)} รอบ${roundLabel} มีรายละเอียดดังนี้ ${teamParts.join(" / ")}`;
             if (helpParts.length > 0) {
-                paragraph += ` ส่วนการช่วยงานข้ามทีมมีรายการดังนี้: ${helpParts.join(", ")} ครับ`;
+                paragraph += ` สำหรับการสนับสนุนงานข้ามทีม มีรายละเอียดดังนี้ ${helpParts.join(", ")}`;
             } else {
-                paragraph += ` และไม่มีรายการช่วยงานข้ามทีมครับ`;
+                paragraph += ` ทั้งนี้ ไม่มีรายการสนับสนุนงานข้ามทีม`;
             }
-            copyTextToClipboard(paragraph, "คัดลอกสรุปย้อนหลัง (แบบย่อหน้า) เรียบร้อยแล้ว");
+            copyTextToClipboard(paragraph, "คัดลอกรายงานสรุปย้อนหลัง (ทางการ) เรียบร้อยแล้ว");
         }
 
         // Expose functions to global window for inline HTML handlers
@@ -1954,11 +2212,22 @@
         window.openHistoryModal = openHistoryModal;
         window.closeHistoryModal = closeHistoryModal;
         window.onHistoryDateChange = onHistoryDateChange;
+        window.stepHistoryDate = stepHistoryDate;
+        window.jumpToHistoryToday = jumpToHistoryToday;
         window.setHistoryRound = setHistoryRound;
         window.copyHistorySummary = copyHistorySummary;
         window.captureElementAsImage = captureElementAsImage;
+        window.toggleTheme = toggleTheme;
+        window.toggleHistoryEditMode = toggleHistoryEditMode;
+        window.onHistoryDraftFieldChange = onHistoryDraftFieldChange;
+        window.onHistoryDraftMatrixChange = onHistoryDraftMatrixChange;
+        window.saveHistoryEdits = saveHistoryEdits;
 
         // Initial Boot
+        try {
+            const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+            applyTheme(savedTheme);
+        } catch (e) {}
         document.getElementById("displayDate").textContent = formatDisplayDate();
         loadLocalState();
         syncCarTab();
