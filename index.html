@@ -829,10 +829,15 @@
                 const c = TEAM_COLORS[team];
                 return `
                 <div id="panel-${team}" class="team-panel hidden space-y-6">
-                    <div class="card-surface bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div class="card-surface bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <span class="px-3.5 py-1.5 rounded-2xl text-sm font-bold ${c.badge}">ทีม ${team}</span>
+                            <span class="px-3.5 py-1.5 rounded-2xl text-sm font-bold ${c.badge}">ทีม ${team === 'M' ? 'M (Motorcycle)' : team}</span>
                             <span class="text-sm text-slate-500">กรอกยอดงานและจำนวนคนทำงานประจำวัน</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-200">
+                            <label for="inp-${team}-staff-shared" class="text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">จำนวนคน (ใช้ร่วมกัน)</label>
+                            <input type="number" min="0" id="inp-${team}-staff-shared" oninput="updateTeamSharedStaff('${team}',this.value)"
+                                class="w-24 px-3 py-1.5 rounded-xl border border-slate-200 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                     </div>
 
@@ -843,7 +848,7 @@
                                 <h3 class="font-bold text-slate-900">${shift === 'before' ? 'ก่อน 17:00 น.' : 'หลัง 17:00 น.'}</h3>
                                 <span id="stat-${team}-${shift}" class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700">รวม 0 | เฉลี่ย 0</span>
                             </div>
-                            <div class="grid grid-cols-3 gap-3">
+                            <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-500 mb-1">Pending</label>
                                     <input type="number" min="0" id="inp-${team}-${shift}-pending" oninput="updateTeamVal('${team}','${shift}','pending',this.value)"
@@ -852,11 +857,6 @@
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-500 mb-1">New</label>
                                     <input type="number" min="0" id="inp-${team}-${shift}-newCase" oninput="updateTeamVal('${team}','${shift}','newCase',this.value)"
-                                        class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-500 mb-1">จำนวนคน</label>
-                                    <input type="number" min="0" id="inp-${team}-${shift}-staff" oninput="updateTeamVal('${team}','${shift}','staff',this.value)"
                                         class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 </div>
                             </div>
@@ -904,14 +904,17 @@
 
         function syncAllTeamInputs() {
             TEAMS.forEach(t => {
+                const sharedStaffEl = document.getElementById(`inp-${t}-staff-shared`);
+                const sharedStaffVal = appState.teams[t].before.staff || appState.teams[t].after.staff || 0;
+                if (sharedStaffEl && document.activeElement !== sharedStaffEl) {
+                    sharedStaffEl.value = sharedStaffVal || '';
+                }
                 ['before', 'after'].forEach(sh => {
                     const s = appState.teams[t][sh];
                     const p = document.getElementById(`inp-${t}-${sh}-pending`);
                     const n = document.getElementById(`inp-${t}-${sh}-newCase`);
-                    const st = document.getElementById(`inp-${t}-${sh}-staff`);
                     if (p && document.activeElement !== p) p.value = s.pending || '';
                     if (n && document.activeElement !== n) n.value = s.newCase || '';
-                    if (st && document.activeElement !== st) st.value = s.staff || '';
                     const total = s.pending + s.newCase;
                     const avg = s.staff > 0 ? Math.ceil(s.newCase / s.staff) : 0;
                     const statEl = document.getElementById(`stat-${t}-${sh}`);
@@ -926,6 +929,18 @@
                     }
                 });
             });
+        }
+
+        function updateTeamSharedStaff(team, val) {
+            const num = Math.max(0, Number(val || 0));
+            appState.teams[team].before.staff = num;
+            appState.teams[team].after.staff = num;
+            appState.updatedAt = Date.now();
+            syncAllTeamInputs();
+            renderAllSummaries();
+            saveLocalBackup();
+            if (window.pushDayToCloud) window.pushDayToCloud(todayKey, appState);
+            if (window.logActivity) window.logActivity(`แก้ไขจำนวนคนทีม ${team} เป็น ${num} คน`);
         }
 
         function updateTeamVal(team, shift, field, val) {
