@@ -252,7 +252,7 @@
                             <i data-lucide="car" class="w-4 h-4"></i> Car
                         </button>
                         <button type="button" data-tab="M" onclick="switchTab('M')" class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-                            <i data-lucide="motorbike" class="w-4 h-4"></i> M
+                            <i data-lucide="users" class="w-4 h-4"></i> M
                         </button>
                         <button type="button" data-tab="Land" onclick="switchTab('Land')" class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
                             <i data-lucide="map-pin" class="w-4 h-4"></i> Land
@@ -297,110 +297,119 @@
                             หลัง 17:00
                         </button>
                     </div>
+                    <button type="button" onclick="captureElementAsImage('captureSummaryMainPair', 'สรุปแจกงานและMatrix')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i> รูปภาพ (สรุป + Matrix)
+                    </button>
                 </div>
 
-                <!-- Card 1: Daily Allocation Summary Table -->
-                <div id="captureSummaryDaily" class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                <!-- Grid: ฝั่งซ้าย (สรุปแจกงาน + Matrix สำหรับแคปคู่กัน) | ฝั่งขวา (สรุปการเสนอตัวช่วยทีมอื่น) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- ฝั่งซ้าย: กลุ่มสำหรับแคปคู่กัน (สรุปแจกงานประจำวัน + Matrix) -->
+                    <div id="captureSummaryMainPair" class="lg:col-span-7 space-y-6">
+                        <!-- Card 1: Daily Allocation Summary Table -->
+                        <div id="captureSummaryDaily" class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-bold text-slate-900">สรุปแจกงานประจำวัน (<span id="summaryShiftLabel">ก่อน 17:00 น.</span>)</h3>
+                                </div>
+                                <div class="flex items-center gap-2" data-html2canvas-ignore="true">
+                                    <button type="button" onclick="copyDailySummaryText()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
+                                    </button>
+                                    <button type="button" onclick="captureElementAsImage('captureSummaryDaily', 'สรุปแจกงานประจำวัน')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                        <i data-lucide="image" class="w-3.5 h-3.5"></i> รูปภาพ
+                                    </button>
+                                </div>
                             </div>
-                            <h3 class="font-bold text-slate-900">สรุปแจกงานประจำวัน (<span id="summaryShiftLabel">ก่อน 17:00 น.</span>)</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-5 py-3.5 font-semibold">ทีม</th>
+                                            <th class="px-4 py-3.5 text-center font-semibold">Pending</th>
+                                            <th class="px-4 py-3.5 text-center font-semibold">New</th>
+                                            <th class="px-4 py-3.5 text-center font-semibold">รวมสุทธิ</th>
+                                            <th class="px-4 py-3.5 text-center font-semibold">จำนวนคน</th>
+                                            <th class="px-4 py-3.5 text-center font-semibold">เคสใหม่/คน</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="summaryDailyBody" class="divide-y divide-slate-100"></tbody>
+                                    <tfoot id="summaryDailyFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
+                                </table>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2" data-html2canvas-ignore="true">
-                            <button type="button" onclick="copyDailySummaryText()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
-                            </button>
-                            <button type="button" onclick="captureElementAsImage('captureSummaryDaily', 'สรุปแจกงานประจำวัน')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                                <i data-lucide="image" class="w-3.5 h-3.5"></i> รูปภาพ
-                            </button>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                                <tr>
-                                    <th class="px-5 py-3.5 font-semibold">ทีม</th>
-                                    <th class="px-4 py-3.5 text-center font-semibold">Pending</th>
-                                    <th class="px-4 py-3.5 text-center font-semibold">New</th>
-                                    <th class="px-4 py-3.5 text-center font-semibold">รวมสุทธิ</th>
-                                    <th class="px-4 py-3.5 text-center font-semibold">จำนวนคน</th>
-                                    <th class="px-4 py-3.5 text-center font-semibold">เคสใหม่/คน</th>
-                                </tr>
-                            </thead>
-                            <tbody id="summaryDailyBody" class="divide-y divide-slate-100"></tbody>
-                            <tfoot id="summaryDailyFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
-                        </table>
-                    </div>
-                </div>
 
-                <!-- Card 2: Cross-team Offer Summary (Red box source) -->
-                <div id="captureSummaryOffer" class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                                <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                        <!-- Card 3: Matrix Cross-team Help (Green box source) -->
+                        <div id="captureSummaryMatrix" class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                        <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-bold text-slate-900">Matrix การช่วยงานข้ามทีม</h3>
+                                </div>
+                                <div class="flex items-center gap-2" data-html2canvas-ignore="true">
+                                    <button type="button" onclick="copyMatrixSummaryText()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
+                                    </button>
+                                    <button type="button" onclick="captureElementAsImage('captureSummaryMatrix', 'Matrix_ช่วยงานข้ามทีม')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                        <i data-lucide="image" class="w-3.5 h-3.5"></i> รูปภาพ
+                                    </button>
+                                </div>
                             </div>
-                            <h3 class="font-bold text-slate-900">สรุปการเสนอตัวช่วยทีมอื่น</h3>
-                        </div>
-                        <div class="flex items-center gap-2" data-html2canvas-ignore="true">
-                            <button type="button" onclick="copyOfferSummaryText()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
-                            </button>
-                            <button type="button" onclick="captureElementAsImage('captureSummaryOffer', 'สรุปการเสนอตัวช่วยทีมอื่น')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                                <i data-lucide="image" class="w-3.5 h-3.5"></i> รูปภาพ
-                            </button>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-center">
+                                    <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left font-semibold">ทีมที่ช่วย \ ทีมที่รับ</th>
+                                            <th class="px-3 py-3 font-semibold">Car</th>
+                                            <th class="px-3 py-3 font-semibold">M</th>
+                                            <th class="px-3 py-3 font-semibold">Land</th>
+                                            <th class="px-3 py-3 font-semibold">T4</th>
+                                            <th class="px-3 py-3 font-semibold">T3</th>
+                                            <th class="px-4 py-3 font-semibold text-rose-600">รวมช่วยออก</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="summaryMatrixBody" class="divide-y divide-slate-100"></tbody>
+                                    <tfoot id="summaryMatrixFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
+                                </table>
+                            </div>
                         </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                                <tr>
-                                    <th class="px-5 py-3.5 font-semibold">ทีมที่เสนอช่วย</th>
-                                    <th class="px-4 py-3.5 font-semibold">รายละเอียดการเสนอช่วย</th>
-                                    <th class="px-5 py-3.5 text-right font-semibold text-rose-600">รวมเคส</th>
-                                </tr>
-                            </thead>
-                            <tbody id="summaryOfferBody" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                </div>
 
-                <!-- Card 3: Matrix Cross-team Help (Green box source) -->
-                <div id="captureSummaryMatrix" class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+                    <!-- ฝั่งขวา: Card 2: Cross-team Offer Summary (Red box source) -->
+                    <div id="captureSummaryOffer" class="lg:col-span-5 card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                    <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                                </div>
+                                <h3 class="font-bold text-slate-900">สรุปการเสนอตัวช่วยทีมอื่น</h3>
                             </div>
-                            <h3 class="font-bold text-slate-900">Matrix การช่วยงานข้ามทีม</h3>
+                            <div class="flex items-center gap-2" data-html2canvas-ignore="true">
+                                <button type="button" onclick="copyOfferSummaryText()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
+                                </button>
+                                <button type="button" onclick="captureElementAsImage('captureSummaryOffer', 'สรุปการเสนอตัวช่วยทีมอื่น')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                    <i data-lucide="image" class="w-3.5 h-3.5"></i> รูปภาพ
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2" data-html2canvas-ignore="true">
-                            <button type="button" onclick="copyMatrixSummaryText()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
-                            </button>
-                            <button type="button" onclick="captureElementAsImage('captureSummaryMatrix', 'Matrix_ช่วยงานข้ามทีม')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                                <i data-lucide="image" class="w-3.5 h-3.5"></i> รูปภาพ
-                            </button>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-5 py-3.5 font-semibold">ทีมที่เสนอช่วย</th>
+                                        <th class="px-4 py-3.5 font-semibold">รายละเอียดการเสนอช่วย</th>
+                                        <th class="px-5 py-3.5 text-right font-semibold text-rose-600">รวมเคส</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="summaryOfferBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
                         </div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-center">
-                            <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
-                                <tr>
-                                    <th class="px-4 py-3 text-left font-semibold">ทีมที่ช่วย \ ทีมที่รับ</th>
-                                    <th class="px-3 py-3 font-semibold">Car</th>
-                                    <th class="px-3 py-3 font-semibold">M</th>
-                                    <th class="px-3 py-3 font-semibold">Land</th>
-                                    <th class="px-3 py-3 font-semibold">T4</th>
-                                    <th class="px-3 py-3 font-semibold">T3</th>
-                                    <th class="px-4 py-3 font-semibold text-rose-600">รวมช่วยออก</th>
-                                </tr>
-                            </thead>
-                            <tbody id="summaryMatrixBody" class="divide-y divide-slate-100"></tbody>
-                            <tfoot id="summaryMatrixFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
-                        </table>
                     </div>
                 </div>
             </div>
@@ -831,11 +840,11 @@
                 <div id="panel-${team}" class="team-panel hidden space-y-6">
                     <div class="card-surface bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <span class="px-3.5 py-1.5 rounded-2xl text-sm font-bold ${c.badge}">ทีม ${team === 'M' ? 'M' : team}</span>
+                            <span class="px-3.5 py-1.5 rounded-2xl text-sm font-bold ${c.badge}">ทีม ${team === 'M' ? 'M (Motorcycle)' : team}</span>
                             <span class="text-sm text-slate-500">กรอกยอดงานและจำนวนคนทำงานประจำวัน</span>
                         </div>
                         <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-200">
-                            <label for="inp-${team}-staff-shared" class="text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">จำนวนคน</label>
+                            <label for="inp-${team}-staff-shared" class="text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">จำนวนคน (ใช้ร่วมกัน)</label>
                             <input type="number" min="0" id="inp-${team}-staff-shared" oninput="updateTeamSharedStaff('${team}',this.value)"
                                 class="w-24 px-3 py-1.5 rounded-xl border border-slate-200 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
@@ -885,7 +894,7 @@
                         <div class="card-surface bg-white rounded-3xl p-5 border border-emerald-200 shadow-sm space-y-3">
                             <div class="flex items-center gap-2 text-emerald-600 font-bold">
                                 <i data-lucide="users" class="w-4 h-4"></i>
-                                <span> ให้ทีมอื่นช่วย ${team}</span>
+                                <span>ทีมอื่นมาช่วย ${team}</span>
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 ${others.map(fromT => `
