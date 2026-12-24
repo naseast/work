@@ -395,7 +395,7 @@
                                     <th class="px-3 py-3 font-semibold">Land</th>
                                     <th class="px-3 py-3 font-semibold">T4</th>
                                     <th class="px-3 py-3 font-semibold">T3</th>
-                                    <th class="px-4 py-3 font-semibold text-emerald-600">รวมช่วยออก</th>
+                                    <th class="px-4 py-3 font-semibold text-rose-600">รวมช่วยออก</th>
                                 </tr>
                             </thead>
                             <tbody id="summaryMatrixBody" class="divide-y divide-slate-100"></tbody>
@@ -1079,13 +1079,13 @@
                 return `<tr>
                     <td class="px-4 py-3 text-left font-bold"><span class="px-2.5 py-1 rounded-xl text-xs ${TEAM_COLORS[fromT].badge}">${fromT}</span></td>
                     ${cells}
-                    <td class="px-4 py-3 font-bold text-emerald-600">${rowSum}</td>
+                    <td class="px-4 py-3 font-bold text-rose-600">${rowSum}</td>
                 </tr>`;
             }).join('');
             tfoot.innerHTML = `<tr>
                 <td class="px-4 py-3 text-left">รวมรับช่วย</td>
                 ${TEAMS.map(t => `<td class="px-3 py-3">${colTotals[t]}</td>`).join('')}
-                <td class="px-4 py-3 text-emerald-600">${grandTotal}</td>
+                <td class="px-4 py-3 text-rose-600">${grandTotal}</td>
             </tr>`;
         }
 
@@ -1318,7 +1318,7 @@
                 return `<tr>
                     <td class="px-4 py-2.5 text-left font-bold"><span class="px-2.5 py-1 rounded-xl text-xs ${TEAM_COLORS[fromT].badge}">${fromT}</span></td>
                     ${cells}
-                    <td class="px-4 py-2.5 font-bold text-emerald-600">${rowSum}</td>
+                    <td class="px-4 py-2.5 font-bold text-rose-600">${rowSum}</td>
                 </tr>`;
             }).join('');
 
@@ -1367,7 +1367,7 @@
                                 <tr>
                                     <th class="px-4 py-2.5 text-left">ทีมที่ช่วย \\ ทีมที่รับ</th>
                                     ${TEAMS.map(t => `<th class="px-3 py-2.5">${t}</th>`).join('')}
-                                    <th class="px-4 py-2.5 text-emerald-600">รวมช่วยออก</th>
+                                    <th class="px-4 py-2.5 text-rose-600">รวมช่วยออก</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">${matrixRows}</tbody>
@@ -1375,7 +1375,7 @@
                                 <tr>
                                     <td class="px-4 py-2.5 text-left">รวมรับช่วย</td>
                                     ${TEAMS.map(t => `<td class="px-3 py-2.5">${matColTotals[t]}</td>`).join('')}
-                                    <td class="px-4 py-2.5 text-emerald-600">${matGrandTotal}</td>
+                                    <td class="px-4 py-2.5 text-rose-600">${matGrandTotal}</td>
                                 </tr>
                             </tfoot>
                         </table>
