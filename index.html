@@ -623,11 +623,14 @@
         function ensureStateShape(raw) {
             const base = createEmptyState();
             if (!raw || typeof raw !== 'object') return base;
-            TEAMS.forEach(t => {
+            TEAMS.forEach((t, idx) => {
                 const lowerKey = t.toLowerCase();
-                // รองรับโครงสร้างใหม่ (raw.teams.Car)
+                // รองรับทั้งโครงสร้างใหม่ (raw.teams.Car) และโครงสร้างเก่า (raw.teams.car หรือ raw.car)
                 const srcTeam = raw.teams?.[t];
-                const legacy = (raw[lowerKey] && typeof raw[lowerKey] === 'object') ? raw[lowerKey] : null;
+                const legacy = (raw.teams?.[lowerKey] && typeof raw.teams[lowerKey] === 'object')
+                    ? raw.teams[lowerKey]
+                    : ((raw[lowerKey] && typeof raw[lowerKey] === 'object') ? raw[lowerKey] : null);
+
                 const srcHasData = srcTeam && (
                     Number(srcTeam.before?.pending || 0) > 0 ||
                     Number(srcTeam.before?.newCase || 0) > 0 ||
@@ -646,13 +649,13 @@
                         }
                     });
                 } else if (legacy) {
-                    // รองรับโครงสร้างเก่าใน Firestore เช่น { car: { pendingBefore, newBefore, pendingAfter, newAfter, people } }
+                    // รองรับโครงสร้างเก่า: { pendingBefore, newBefore, pendingAfter, newAfter, people }
                     base.teams[t].before.pending = Number(legacy.pendingBefore ?? legacy.pending ?? 0);
                     base.teams[t].before.newCase = Number(legacy.newBefore ?? legacy.newCase ?? 0);
                     base.teams[t].before.staff = Number(legacy.peopleBefore ?? legacy.people ?? legacy.staff ?? 0);
 
-                    base.teams[t].after.pending = Number(legacy.pendingAfter ?? 0);
-                    base.teams[t].after.newCase = Number(legacy.newAfter ?? 0);
+                    base.teams[t].after.pending = Number(legacy.pendingAfter ?? legacy.pending17 ?? 0);
+                    base.teams[t].after.newCase = Number(legacy.newAfter ?? legacy.new17 ?? 0);
                     base.teams[t].after.staff = Number(legacy.peopleAfter ?? legacy.people ?? legacy.staff ?? 0);
                 } else if (srcTeam) {
                     ['before', 'after'].forEach(sh => {
@@ -663,13 +666,58 @@
                         }
                     });
                 }
-                TEAMS.forEach(t2 => {
+
+                // แปลง offers และ matrix จากทั้งตัวพิมพ์ใหญ่ (Car) และตัวพิมพ์เล็ก (car) รวมถึง offerMatrix
+                TEAMS.forEach((t2, idx2) => {
                     if (t !== t2) {
-                        if (raw.offers?.[t]?.[t2] !== undefined) base.offers[t][t2] = Number(raw.offers[t][t2] || 0);
-                        if (raw.matrix?.[t]?.[t2] !== undefined) base.matrix[t][t2] = Number(raw.matrix[t][t2] || 0);
+                        const lowerKey2 = t2.toLowerCase();
+                        const offerVal =
+                            raw.offers?.[t]?.[t2] ??
+                            raw.offers?.[lowerKey]?.[lowerKey2] ??
+                            raw.offerMatrix?.[t]?.[t2] ??
+                            raw.offerMatrix?.[lowerKey]?.[lowerKey2];
+                        if (offerVal !== undefined) base.offers[t][t2] = Number(offerVal || 0);
+
+                        const matVal =
+                            raw.matrix?.[t]?.[t2] ??
+                            raw.matrix?.[lowerKey]?.[lowerKey2];
+                        if (matVal !== undefined) base.matrix[t][t2] = Number(matVal || 0);
                     }
                 });
             });
+
+            // สำรอง: แปลงจาก offerMatrixJson ถ้ายังเป็น 0 ทั้งหมด
+            if (raw.offerMatrixJson && typeof raw.offerMatrixJson === 'string') {
+                try {
+                    const arr = JSON.parse(raw.offerMatrixJson);
+                    if (Array.isArray(arr)) {
+                        TEAMS.forEach((t, i) => {
+                            TEAMS.forEach((t2, j) => {
+                                if (t !== t2 && Number(base.offers[t][t2] || 0) === 0 && arr[i]?.[j] !== undefined) {
+                                    base.offers[t][t2] = Number(arr[i][j] || 0);
+                                }
+                            });
+                        });
+                    }
+                } catch {}
+            }
+
+            // สำรอง: แปลงจาก matrixJson ถ้ายังเป็น 0 ทั้งหมด
+            if (raw.matrixJson && typeof raw.matrixJson === 'string') {
+                try {
+                    const arr = JSON.parse(raw.matrixJson);
+                    if (Array.isArray(arr)) {
+                        TEAMS.forEach((t, i) => {
+                            TEAMS.forEach((t2, j) => {
+                                if (t !== t2 && Number(base.matrix[t][t2] || 0) === 0 && arr[i]?.[j] !== undefined) {
+                                    base.matrix[t][t2] = Number(arr[i][j] || 0);
+                                }
+                            });
+                        });
+                    }
+                } catch {}
+            }
+
             base.updatedAt = raw.updatedAt || Date.now();
             return base;
         }
