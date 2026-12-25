@@ -252,7 +252,7 @@
                             <i data-lucide="car" class="w-4 h-4"></i> Car
                         </button>
                         <button type="button" data-tab="M" onclick="switchTab('M')" class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-                            <i data-lucide="Motorbike" class="w-4 h-4"></i> M
+                            <i data-lucide="motorbike" class="w-4 h-4"></i> M
                         </button>
                         <button type="button" data-tab="Land" onclick="switchTab('Land')" class="nav-tab flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
                             <i data-lucide="map-pin" class="w-4 h-4"></i> Land
@@ -349,7 +349,7 @@
                                     <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                         <i data-lucide="grid-3x3" class="w-4 h-4"></i>
                                     </div>
-                                    <h3 class="font-bold text-slate-900">ตารางการช่วยงานข้ามทีม</h3>
+                                    <h3 class="font-bold text-slate-900">Matrix การช่วยงานข้ามทีม</h3>
                                 </div>
                                 <div class="flex items-center gap-2" data-html2canvas-ignore="true">
                                     <button type="button" onclick="copyMatrixSummaryText()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
@@ -840,7 +840,7 @@
                 <div id="panel-${team}" class="team-panel hidden space-y-6">
                     <div class="card-surface bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <span class="px-3.5 py-1.5 rounded-2xl text-sm font-bold ${c.badge}">ทีม ${team === 'M' ? 'M' : team}</span>
+                            <span class="px-3.5 py-1.5 rounded-2xl text-sm font-bold ${c.badge}">ทีม ${team === 'M' ? 'M (Motorcycle)' : team}</span>
                             <span class="text-sm text-slate-500">กรอกยอดงานและจำนวนคนทำงานประจำวัน</span>
                         </div>
                         <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-200">
@@ -1148,7 +1148,11 @@
             const el = document.getElementById(elId);
             if (!el) return;
             try {
-                const canvas = await html2canvas(el, { scale: 2, backgroundColor: document.body.classList.contains('dark') ? '#1e293b' : '#ffffff' });
+                const canvas = await html2canvas(el, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: document.body.classList.contains('dark') ? '#1e293b' : '#ffffff'
+                });
                 const link = document.createElement('a');
                 link.download = `${filename}_${todayKey}.png`;
                 link.href = canvas.toDataURL('image/png');
@@ -1210,7 +1214,13 @@
         }
         function updateHistoryVal(team, field, val) {
             if (!dailyLogs[historyDate]) return;
-            dailyLogs[historyDate].teams[team][historyShift][field] = Math.max(0, Number(val || 0));
+            const num = Math.max(0, Number(val || 0));
+            if (field === 'staff') {
+                dailyLogs[historyDate].teams[team].before.staff = num;
+                dailyLogs[historyDate].teams[team].after.staff = num;
+            } else {
+                dailyLogs[historyDate].teams[team][historyShift][field] = num;
+            }
             if (historyDate === todayKey) { appState = ensureStateShape(dailyLogs[historyDate]); syncAllTeamInputs(); renderAllSummaries(); }
             saveLocalBackup();
             if (window.pushDayToCloud) window.pushDayToCloud(historyDate, dailyLogs[historyDate]);
@@ -1430,6 +1440,20 @@
             renderAllSummaries();
             switchTab('Summary');
             lucide.createIcons();
+
+            // ตรวจสอบการเปลี่ยนวันอัตโนมัติกรณีเปิดหน้าเว็บค้างไว้ข้ามคืน
+            setInterval(() => {
+                const newKey = getTodayDateKey();
+                if (newKey !== todayKey) {
+                    todayKey = newKey;
+                    document.getElementById('headerDateText').textContent = formatThaiDate(todayKey);
+                    const el = document.getElementById('summaryDailyDateLabel');
+                    if (el) el.textContent = formatThaiDate(todayKey);
+                    appState = dailyLogs[todayKey] ? ensureStateShape(dailyLogs[todayKey]) : createEmptyState();
+                    syncAllTeamInputs();
+                    renderAllSummaries();
+                }
+            }, 60000);
         });
     </script>
 
@@ -1614,6 +1638,20 @@
                         } catch (err) {
                             lastErr = err;
                         }
+                    }
+                    // Fallback: เช็ครหัสผ่านชั่วคราวที่ Admin ตั้งให้ใน Firestore
+                    if (!signedIn) {
+                        try {
+                            const tempSnap = await getDoc(doc(USERS_COL, `temp_${username.toLowerCase()}`));
+                            if (tempSnap.exists()) {
+                                const tempData = tempSnap.data();
+                                if (tempData.tempPassword && tempData.tempPassword === password) {
+                                    errText.textContent = 'รหัสผ่านชั่วคราวถูกต้อง แต่บัญชี Firebase Auth เดิมต้องใช้รหัสเดิมในการเปลี่ยน หรือติดต่อผู้ดูแลเพื่อสร้างบัญชีใหม่';
+                                    errBox.classList.remove('hidden');
+                                    return;
+                                }
+                            }
+                        } catch {}
                     }
                     if (!signedIn) {
                         throw lastErr || new Error('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
